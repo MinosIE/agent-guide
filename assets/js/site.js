@@ -33,6 +33,7 @@
       group: "成长路径",
       items: [
         { id: "p4", icon: "rocket", label: "六个月学习路线", num: "04" },
+        { id: "p14", icon: "graduation-cap", label: "学习资料指南", num: "14" },
         { id: "p6", icon: "briefcase", label: "职业发展", num: "06" },
       ],
     },

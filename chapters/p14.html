@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>学习资料指南 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../favicon.png" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p14">
+          <div class="page-hero">
+            <h2><i data-lucide="graduation-cap"></i> 学习资料指南</h2>
+            <p class="sub">配合「六个月学习路线」使用：按阶段挑资料，不按收藏夹学习。</p>
+          </div>
+
+          <div class="card" id="p14-how">
+            <div class="card-head"><span class="tag">用法</span><h3>怎么用这份清单</h3></div>
+            <p class="desc">
+              每个阶段只选 <strong>1 份主资料 + 1 份备选</strong>：先把示例跑通，再回头读原理。文档优先于博客，博客优先于视频；论文只在需要理解「为什么这样做」时读。
+            </p>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span
+                >判断资料是否合适的标准：能否在 30 分钟内跑通一个最小示例。跑不通就换下一份，不要硬啃。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p14-stages">
+            <div class="card-head"><span class="tag">分阶段</span><h3>资料地图</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th style="width:110px">阶段</th><th>主资料</th><th>辅助资料</th><th style="width:150px">本阶段产出</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>第 1 月<br />打底</b></td>
+                    <td>
+                      <a href="https://docs.python.org/zh-cn/3/" target="_blank" rel="noopener">Python 官方文档</a> ·
+                      <a href="https://fastapi.tiangolo.com/zh/" target="_blank" rel="noopener">FastAPI 中文文档</a> ·
+                      <a href="https://www.promptingguide.ai/zh" target="_blank" rel="noopener">Prompt Engineering Guide</a>
+                    </td>
+                    <td>
+                      <a href="https://git-scm.com/book/zh/v2" target="_blank" rel="noopener">Pro Git</a> ·
+                      <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker 入门</a> ·
+                      <a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener">LLM Powered Autonomous Agents</a>
+                    </td>
+                    <td>一个能调用的 LLM API 小服务</td>
+                  </tr>
+                  <tr>
+                    <td><b>第 2–3 月<br />RAG / 工具</b></td>
+                    <td>
+                      <a href="https://docs.llamaindex.ai/en/stable/" target="_blank" rel="noopener">LlamaIndex 文档</a> ·
+                      <a href="https://python.langchain.com/docs/introduction/" target="_blank" rel="noopener">LangChain 文档</a> ·
+                      <a href="https://platform.openai.com/docs/guides/function-calling" target="_blank" rel="noopener">Function Calling 指南</a>
+                    </td>
+                    <td>
+                      <a href="https://modelcontextprotocol.io/introduction" target="_blank" rel="noopener">MCP 协议</a> ·
+                      <a href="https://docs.trychroma.com/" target="_blank" rel="noopener">Chroma 文档</a> ·
+                      <a href="https://qdrant.tech/documentation/quick-start/" target="_blank" rel="noopener">Qdrant 快速开始</a>
+                    </td>
+                    <td>企业知识库问答机器人</td>
+                  </tr>
+                  <tr>
+                    <td><b>第 4 月<br />框架 / 状态</b></td>
+                    <td>
+                      <a href="https://langchain-ai.github.io/langgraph/" target="_blank" rel="noopener">LangGraph 文档</a> ·
+                      <a href="https://microsoft.github.io/autogen/stable/" target="_blank" rel="noopener">AutoGen 文档</a>
+                    </td>
+                    <td>
+                      <a href="https://docs.dify.ai/" target="_blank" rel="noopener">Dify 文档</a> ·
+                      <a href="https://docs.anthropic.com/en/docs/build-with-claude/tool-use" target="_blank" rel="noopener">Anthropic Tool Use</a>
+                    </td>
+                    <td>有状态、多步骤工作流</td>
+                  </tr>
+                  <tr>
+                    <td><b>第 5 月<br />工程化</b></td>
+                    <td>
+                      <a href="https://redis.io/docs/latest/" target="_blank" rel="noopener">Redis 文档</a> ·
+                      <a href="https://langfuse.com/docs" target="_blank" rel="noopener">Langfuse 文档</a>
+                    </td>
+                    <td>
+                      <a href="https://docs.smith.langchain.com/" target="_blank" rel="noopener">LangSmith 文档</a> ·
+                      <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">容器化部署</a>
+                    </td>
+                    <td>可观测、可降级的完整项目</td>
+                  </tr>
+                  <tr>
+                    <td><b>第 6 月<br />进阶</b></td>
+                    <td>
+                      <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM 文档</a> ·
+                      <a href="https://huggingface.co/docs/peft" target="_blank" rel="noopener">PEFT / LoRA</a>
+                    </td>
+                    <td>
+                      <a href="https://ollama.com/" target="_blank" rel="noopener">Ollama</a> ·
+                      <a href="https://arxiv.org/abs/2308.08155" target="_blank" rel="noopener">AutoGen 论文</a>
+                    </td>
+                    <td>部署优化 + 评测集自动化</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">链接为公开文档入口；框架版本更新快，以官方文档当前版本为准。</p>
+          </div>
+
+          <div class="card" id="p14-papers">
+            <div class="card-head"><span class="tag">论文</span><h3>五篇值得读的论文</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">论文</th><th>解决什么问题</th><th style="width:130px">什么时候读</th></tr></thead>
+                <tbody>
+                  <tr><td><a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">RAG</a></td><td>怎么把外部知识注入生成，降低幻觉</td><td>做第 2 月知识库前</td></tr>
+                  <tr><td><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct</a></td><td>把推理和工具调用交替进行</td><td>做工具调用 Agent 时</td></tr>
+                  <tr><td><a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Toolformer</a></td><td>模型如何学会自己调用工具</td><td>理解工具调用本质</td></tr>
+                  <tr><td><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion</a></td><td>用自我反思提升多步任务成功率</td><td>做多步流程时</td></tr>
+                  <tr><td><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA</a></td><td>低成本微调，什么场景值得微调</td><td>第 6 月进阶</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info">
+              <span class="ni"><i data-lucide="lightbulb"></i></span
+              ><span>先读摘要和结论，再决定要不要读方法。论文不是 KPI，能回答「我这个项目该不该用它」就够了。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p14-projects">
+            <div class="card-head"><span class="tag">动手</span><h3>配套练习项目</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:150px">项目</th><th>练什么</th><th>完成标准</th></tr></thead>
+                <tbody>
+                  <tr><td><b>1 · API 小服务</b></td><td>提示词、API 调用、错误处理</td><td>能稳定返回结构化结果</td></tr>
+                  <tr><td><b>2 · 知识库问答</b></td><td>切分、检索、引用溯源、无答案兜底</td><td>随机 20 题能标注来源并拒答</td></tr>
+                  <tr><td><b>3 · 工具型 Agent</b></td><td>Function Calling、参数校验、重试</td><td>完成一次多工具串联任务</td></tr>
+                  <tr><td><b>4 · 有状态工作流</b></td><td>状态机、Redis 会话、降级分支</td><td>中断后可恢复，失败不静默</td></tr>
+                  <tr><td><b>5 · 生产级项目</b></td><td>Tracing、评测集、成本控制</td><td>有回归集和发布准入标准</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">避坑</span><h3>收集资料的三个误区</h3></div>
+            <div class="note warn">
+              <span class="ni"><i data-lucide="triangle-alert"></i></span
+              ><span
+                ><b>收藏癖：</b>存了 50 篇教程却没跑通一个 Demo，等于没学。<br />
+                <b>只看中文二手解读：</b>框架文档更新很快，遇到行为对不上时以官方文档为准。<br />
+                <b>跳过输出：</b>每阶段没有可展示的产出，六个月后只剩「学过」的感觉。</span
+              >
+            </div>
+            <div>
+              <a class="cross-link" href="p4.html">回到：六个月学习路线 →</a>
+              <a class="cross-link" href="p12.html">看：生产案例拆解 →</a>
+              <a class="cross-link" href="p10.html">看：评测与可观测性 →</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>
