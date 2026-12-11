@@ -23,6 +23,8 @@
 ```
 agent-guide/
 ├── index.html                 # p1 核心概念（首页）
+├── favicon.ico                # 多尺寸浏览器图标
+├── favicon.png                # 256×256 Apple Touch 图标
 ├── chapters/
 │   ├── p2.html … p13.html     # 第 2–13 章独立页面
 │   └── glossary.html          # 术语表
@@ -31,6 +33,7 @@ agent-guide/
 ├── assets/js/search-index.js  # SEARCH_INDEX 数组，驱动站内搜索
 ├── assets/vendor/highlight.min.js  # 本地代码高亮库
 ├── assets/vendor/lucide.min.js     # 本地 SVG 图标库
+├── assets/favicon-source.png       # 主题色大写 A 字标源图
 ├── readme.md                  # 人读：内容地图与维护说明
 └── Agent.md                   # Agent 读：本指南
 ```
@@ -233,3 +236,6 @@ DevTools Console 报错 → 核对 `SITE_BASE` 与资源路径 → 核对 `NAV` 
 - 2026-12-11：新增 p13 常见问题与排错手册（症状索引），同步导航、搜索索引、内容地图与回归清单；修复窄屏侧栏宽度与按钮隐藏问题。
 - 2026-12-11：本地 vendor highlight.js 11.11.1 与 Lucide 0.468.0；代码块加语言类与高亮配色，页面图标统一改为 Lucide。
 - 2026-12-11：9 个演示代码块全部改为逐行中文注释，并写入 §2.3 约定。
+- 2026-12-11：调用本地 ComfyUI（SDXL，seed 20261211，25 步）生成机器人 favicon 源图，导出 favicon.ico / favicon.png 并注入全部页面。
+- 2026-12-11：按反馈改为与站点主题色一致的扁平环形节点符号；ComfyUI 多次生成仍出现九宫格/具象机器人，最终取其构图用 Pillow 按 `#4f46e5`/`#6366f1`/`#a5b4fc`/`#eef0ff` 重绘并替换 favicon，候选图后续已清理。
+- 2026-12-11：用户提供的大写 A 方向定稿：`A2` 浅靛底 + 靛蓝圆头 A + 顶点节点，替换 favicon；旧版与候选图已删除，仅保留定稿源图。

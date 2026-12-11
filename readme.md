@@ -27,6 +27,8 @@ python3 -m http.server 8000   # 访问 http://localhost:8000
 ```
 agent-guide/
 ├── index.html              # 第 1 章：核心概念（站点首页）
+├── favicon.ico             # 浏览器标签图标（16–256 多尺寸）
+├── favicon.png             # 256×256 图标（Apple Touch）
 ├── chapters/
 │   ├── p2.html … p13.html  # 第 2–13 章独立页面
 │   └── glossary.html       # 术语表
@@ -35,9 +37,10 @@ agent-guide/
 │   ├── js/
 │   │   ├── site.js         # 导航渲染、主题切换、搜索交互、图标/高亮初始化
 │   │   └── search-index.js # 站内搜索索引
-│   └── vendor/
-│       ├── highlight.min.js # 本地 highlight.js（代码高亮）
-│       └── lucide.min.js    # 本地 Lucide（SVG 图标库）
+│   ├── vendor/
+│   │   ├── highlight.min.js # 本地 highlight.js（代码高亮）
+│   │   └── lucide.min.js    # 本地 Lucide（SVG 图标库）
+│   └── favicon-source.png  # 主题色大写 A 字标源图（1024×1024）
 ├── readme.md               # 本文件：内容地图与维护说明
 └── Agent.md                # 面向 AI Agent 的开发指南
 ```
@@ -45,6 +48,8 @@ agent-guide/
 交互提示：侧栏「搜索全站」或按 `/` 打开搜索，按 `T` 切换深色模式，输入 `Esc` 关闭弹层。
 
 代码演示用本地 highlight.js 做语法高亮（`<code class="language-python">`）；图标统一用本地 Lucide，不依赖外网 CDN。
+
+favicon 采用站点主题色（`#4f46e5` / `#eef0ff`）的大写 A 字标：浅靛底 + 靛蓝圆头笔画 + 顶点节点，用 Pillow 按色值绘制，源图在 `assets/favicon-source.png`。
 
 ## 内容地图（已实现）
 
