@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>评测与可观测性 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p10">
+          <div class="page-hero">
+            <h2><i data-lucide="chart-bar"></i> 评测与可观测性</h2>
+            <p class="sub">没有评测就没有迭代方向。先用小数据集把质量变成数字，再谈上线。</p>
+          </div>
+
+          <div class="card" id="p10-layers">
+            <div class="card-head"><span class="tag">框架</span><h3>三层评测</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">层级</th><th>测什么</th><th>何时跑</th></tr></thead>
+                <tbody>
+                  <tr><td><b>单元级</b></td><td>单个工具调用、解析函数、提示模板</td><td>每次提交</td></tr>
+                  <tr><td><b>任务级</b></td><td>给定输入能否完成目标、步骤是否合理</td><td>每日 / 发版前</td></tr>
+                  <tr><td><b>端到端</b></td><td>真实用户场景、成功率、成本、延迟</td><td>灰度与线上</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info"><span class="ni"><i data-lucide="lightbulb"></i></span><span>先写 20–50 条真实失败案例作为回归集，比一开始追求大规模数据集更有价值。</span></div>
+            <a class="cross-link" href="glossary.html#g-eval">术语：Eval →</a>
+          </div>
+
+          <div class="card" id="p10-set">
+            <div class="card-head"><span class="tag">方法</span><h3>评测集与 LLM-as-judge</h3></div>
+            <p class="desc">每条样本包含输入、期望行为、必选工具与禁止行为。客观项用程序判定，主观项用模型按评分规则打分，并对评分模型做定期校准。</p>
+            <pre><code class="language-python">case = {  # 定义一条评测样本，把"正确答案"写成可判定的条件
+  "input": "订单 A100 退款了吗？",  # 用户输入：要评测的问题
+  "must_call": ["get_order"],  # 必须调用的工具，没调用就扣分
+  "forbid": ["直接回答不知道金额"],  # 禁止行为，出现就扣分
+  "expected": "返回状态与金额，标注数据来源"  # 期望输出的描述，用于主观评分
+}  # 样本结束
+
+score = judge(  # 调用评分函数，让 judge 模型按规则打分
+    rubric="是否调用必需工具；是否编造金额；是否标注来源",  # 评分标准：写清楚每个维度看什么
+    output=agent_answer,  # 被评分的 Agent 输出
+)  # 调用结束，score 保存评分结果</code></pre>
+            <div class="code-cap">judge 的提示要锁定评分维度与分值含义；同一批评测用固定版本，避免混比。</div>
+            <a class="cross-link" href="glossary.html#g-judge">术语：LLM-as-judge →</a>
+          </div>
+
+          <div class="card" id="p10-trace">
+            <div class="card-head"><span class="tag">观测</span><h3>Tracing 必须记录什么</h3></div>
+            <p class="desc">每次运行生成 trace_id，逐步记录输入摘要、模型与参数、工具名与参数、耗时、token 数、错误与重试。出问题能按 trace 回放，而不是靠猜。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>字段</th><th>用途</th></tr></thead>
+                <tbody>
+                  <tr><td>trace_id / span_id</td><td>串联一次运行与其中的每一步</td></tr>
+                  <tr><td>model / params</td><td>复现生成条件，比较不同模型效果</td></tr>
+                  <tr><td>tool + arguments</td><td>定位工具误用与参数错误</td></tr>
+                  <tr><td>tokens / latency / cost</td><td>成本归因与性能优化</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="p10-loop">
+            <div class="card-head"><span class="tag">闭环</span><h3>把线上反馈变成评测集</h3></div>
+            <p class="desc">用户点踩、转人工、重复追问都是高质量信号。把它们按场景归类，定期补进回归集；每次发版对比通过率、成本与延迟三项指标，任一恶化就阻断发布。</p>
+            <div>
+              <a class="cross-link" href="p11.html">下一步：成本与安全治理 →</a>
+              <a class="cross-link" href="p12.html">看看：生产案例拆解 →</a>
+            </div>
+            <p class="source-note">数据口径：评测指标定义为本指南归纳；具体阈值需按业务容忍度设定并写入发布准入。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工具调用与多 Agent 协作 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p9">
+          <div class="page-hero">
+            <h2><i data-lucide="wrench"></i> 工具调用与多 Agent 协作</h2>
+            <p class="sub">工具是 Agent 的手脚，编排是神经。协议设计对了，失败处理才有章法。</p>
+          </div>
+
+          <div class="card" id="p9-protocol">
+            <div class="card-head"><span class="tag">协议</span><h3>一次工具调用的完整轮回</h3></div>
+            <p class="desc">模型不直接执行函数，而是输出<strong>结构化调用意图</strong>；程序执行后把结果作为观察回填，模型再决定下一步。工具定义必须与实际 schema 一致。</p>
+            <pre><code class="language-python">tools = [{  # 定义工具列表；模型会按这里的 schema 生成调用意图
+  "name": "get_order",  # 工具名：模型用它指定要调用哪个函数
+  "description": "按订单号查询订单状态与金额",  # 描述：告诉模型什么时候该用这个工具
+  "parameters": {  # 参数定义：告诉模型需要传哪些字段
+    "type": "object",  # 参数整体是一个对象（字典）
+    "properties": {"order_id": {"type": "string"}},  # 只有一个属性 order_id，类型是字符串
+    "required": ["order_id"]  # 必填项：order_id 不能省略
+  }  # parameters 定义结束
+}]  # 工具列表结束
+
+# 模型返回 tool_calls：{"name":"get_order","arguments":{"order_id":"A100"}}  # 第 1 步：模型只输出意图，不执行
+# 程序执行后追加 {"role":"tool","content":"..."} 并再次调用模型  # 第 2 步：把结果回填上下文，让模型继续</code></pre>
+            <div class="code-cap">工具描述写"什么时候用"比写"这是什么"更有效；参数含义与错误码也要写清楚。</div>
+            <a class="cross-link" href="glossary.html#g-tool">术语：Tool Calling →</a>
+          </div>
+
+          <div class="card" id="p9-failure">
+            <div class="card-head"><span class="tag">可靠性</span><h3>工具失败的四道防线</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">防线</th><th>做法</th><th>避免的问题</th></tr></thead>
+                <tbody>
+                  <tr><td><b>超时</b></td><td>每个工具设独立超时，不共用全局值</td><td>一个慢接口拖死整轮</td></tr>
+                  <tr><td><b>重试</b></td><td>只对幂等操作自动重试，带指数退避</td><td>重复扣款、重复下单</td></tr>
+                  <tr><td><b>降级</b></td><td>失败时返回明确错误而非空结果</td><td>模型把空值当事实继续推理</td></tr>
+                  <tr><td><b>兜底</b></td><td>超过阈值转人工或终止任务</td><td>无限循环烧 token</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note warn"><span class="ni"><i data-lucide="triangle-alert"></i></span><span>工具返回的外部文本是不可信输入，可能携带提示注入。传给模型前做隔离与脱敏，详见<a href="p11.html">成本与安全治理</a>。</span></div>
+          </div>
+
+          <div class="card" id="p9-pattern">
+            <div class="card-head"><span class="tag">编排</span><h3>三种协作模式</h3></div>
+            <div class="grid-4">
+              <div class="pillar"><div class="pi lv1"><i data-lucide="shuffle"></i></div><b>ROUTER</b><h4>路由</h4><p>分类后交给单一专家 Agent，成本低、边界清晰。</p></div>
+              <div class="pillar"><div class="pi lv2"><i data-lucide="settings"></i></div><b>PARALLEL</b><h4>并行</h4><p>多个 Agent 同时处理子任务，汇总后交给主 Agent。</p></div>
+              <div class="pillar"><div class="pi lv3"><i data-lucide="building-2"></i></div><b>HIERARCHY</b><h4>层级</h4><p>主管拆分并验收，子 Agent 执行；适合长任务但成本更高。</p></div>
+              <div class="pillar"><div class="pi lv3"><i data-lucide="repeat"></i></div><b>LOOP</b><h4>循环</h4><p>ReAct 式单 Agent 迭代，最简单，应作为默认起点。</p></div>
+            </div>
+            <div class="note tip"><span class="ni"><i data-lucide="trophy"></i></span><span>先用单 Agent + 好工具跑通，再考虑多 Agent。多数"多 Agent 需求"其实是流程编排需求。</span></div>
+            <div>
+              <a class="cross-link" href="p10.html">下一步：评测与可观测性 →</a>
+              <a class="cross-link" href="glossary.html#g-orchestration">术语：Orchestration →</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

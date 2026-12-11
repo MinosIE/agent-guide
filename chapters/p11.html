@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>成本、延迟与安全治理 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p11">
+          <div class="page-hero">
+            <h2><i data-lucide="scale"></i> 成本、延迟与安全治理</h2>
+            <p class="sub">Demo 只看效果，生产还要算账、控时、防越界。三类问题必须一起设计。</p>
+          </div>
+
+          <div class="card" id="p11-cost">
+            <div class="card-head"><span class="tag">成本</span><h3>钱花在哪里</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:130px">来源</th><th>优化手段</th><th>风险</th></tr></thead>
+                <tbody>
+                  <tr><td><b>输入 token</b></td><td>压缩历史、裁剪检索片段、缓存系统提示</td><td>裁掉关键上下文</td></tr>
+                  <tr><td><b>输出 token</b></td><td>限定输出格式与长度，避免冗长解释</td><td>信息不足</td></tr>
+                  <tr><td><b>重试与循环</b></td><td>设最大步数、失败快速退出</td><td>无限循环烧钱</td></tr>
+                  <tr><td><b>工具调用</b></td><td>缓存只读查询、合并批量请求</td><td>缓存脏数据</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="desc">按 <code>trace_id</code> 把成本归到用户与场景，先看分布再优化；盲目换小模型可能让失败率上升，总成本反而更高。</p>
+            <a class="cross-link" href="p7.html">回看：上下文预算 →</a>
+          </div>
+
+          <div class="card" id="p11-latency">
+            <div class="card-head"><span class="tag">性能</span><h3>延迟优化的三个杠杆</h3></div>
+            <pre><code class="language-plaintext">用户请求                                                    # 一切从用户的请求开始
+  → 流式输出首 token（体感最快）                            # 先返回开头文字，让用户不用干等
+  → 并行：检索 + 权限校验 + 参数预填充                      # 无依赖的步骤同时做，缩短总耗时
+  → 模型路由：简单问题走小模型，复杂问题走大模型            # 按难度分配模型，兼顾成本与效果</code></pre>
+            <div class="note tip"><span class="ni"><i data-lucide="trophy"></i></span><span>先做流式输出和并行化，通常比换模型收益更大；路由需要评测支撑，否则会把难题错分给小模型。</span></div>
+          </div>
+
+          <div class="card" id="p11-security">
+            <div class="card-head"><span class="tag">安全</span><h3>权限边界与提示注入</h3></div>
+            <p class="desc">工具权限遵循<strong>最小必要原则</strong>：只读工具与写操作分离，写操作二次确认。外部网页、邮件、用户上传内容都是不可信输入，可能携带隐藏指令。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:130px">防线</th><th>具体做法</th></tr></thead>
+                <tbody>
+                  <tr><td><b>输入隔离</b></td><td>外部内容放在明确标记的数据区，不拼接进系统提示</td></tr>
+                  <tr><td><b>权限校验</b></td><td>工具调用前在程序侧校验用户身份与资源归属</td></tr>
+                  <tr><td><b>输出过滤</b></td><td>脱敏手机号、身份证、密钥，禁止越权数据外带</td></tr>
+                  <tr><td><b>审计留痕</b></td><td>记录谁在何时触发了哪个工具与参数，可追溯</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note warn"><span class="ni"><i data-lucide="triangle-alert"></i></span><span>永远不要让模型自己决定"我有没有权限"。权限判断必须在代码里完成。</span></div>
+            <p class="source-note">数据口径：治理措施为工程实践归纳；具体合规要求请按所在行业与地区法规核对。</p>
+            <div>
+              <a class="cross-link" href="p10.html">回看：评测与可观测性 →</a>
+              <a class="cross-link" href="p12.html">看案例如何落地 →</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

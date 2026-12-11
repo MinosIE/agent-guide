@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>开发全流程（ADLC） · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p2">
+          <div class="page-hero">
+            <h2><i data-lucide="refresh-cw"></i> 开发全流程（ADLC）</h2>
+            <p class="sub">
+              Agent 开发是一个"定义 → 构建 → 评测 → 部署 →
+              优化"的闭环，而非一次性线性开发。
+            </p>
+          </div>
+
+          <div class="card" id="p2-flow">
+            <div class="card-head">
+              <span class="tag">Lifecycle</span>
+              <h3>八个阶段闭环</h3>
+            </div>
+            <p class="desc">
+              每个阶段都必须有可检查的产出，作为进入下一阶段的门槛条件。
+            </p>
+            <div class="flow">
+              <div class="step">
+                <span class="sn">1</span>
+                <h4>需求定义</h4>
+                <p>
+                  明确用例、输入输出、成功标准、自主度边界与需人工审批的动作。
+                </p>
+              </div>
+              <div class="step">
+                <span class="sn">2</span>
+                <h4>架构设计</h4>
+                <p>
+                  选择最简可行架构（单 Agent / RAG / 多
+                  Agent），定义推理模式与工具契约。
+                </p>
+              </div>
+              <div class="step">
+                <span class="sn">3</span>
+                <h4>数据与工具集成</h4>
+                <p>连接知识库、数据库、API 与 SaaS，严格控制访问权限。</p>
+              </div>
+              <div class="step">
+                <span class="sn">4</span>
+                <h4>原型构建</h4>
+                <p>以最小可用版本跑通目标流程，先验证功能正确性再谈优化。</p>
+              </div>
+              <div class="step">
+                <span class="sn">5</span>
+                <h4>评估评测</h4>
+                <p>
+                  用真实场景评测集检验完成率、幻觉率、成本，评测左移到开发期。
+                </p>
+              </div>
+              <div class="step">
+                <span class="sn">6</span>
+                <h4>安全与治理</h4>
+                <p>上线前落实权限、审计、提示注入防护与人工介入机制。</p>
+              </div>
+              <div class="step">
+                <span class="sn">7</span>
+                <h4>部署与观测</h4>
+                <p>影子模式 / 灰度发布上线，建立全链路追踪与成本监控。</p>
+              </div>
+              <div class="step">
+                <span class="sn">8</span>
+                <h4>持续迭代</h4>
+                <p>
+                  用生产证据反哺评测集与提示 / 工具 / 检索优化，回到第 1 步。
+                </p>
+              </div>
+            </div>
+            <div class="arrow-note">
+              阶段 8 → 阶段 1 形成闭环，<b
+                >持续迭代是 Agent 产品的常态而非例外</b
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p2-gate">
+            <div class="card-head">
+              <span class="tag">Checklist</span>
+              <h3>各阶段产出与准入门槛</h3>
+            </div>
+            <p class="desc">
+              每进入下一阶段前，先对照本表检查当前阶段是否"完成"。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>阶段</th>
+                    <th>核心决策</th>
+                    <th>可检查的产出</th>
+                    <th>进入下一阶段的条件</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>需求分析</b></td>
+                    <td>业务流程、触发条件、风险</td>
+                    <td>任务范围 + 成功标准 + 禁止操作清单</td>
+                    <td>成功与失败可被明确判断</td>
+                  </tr>
+                  <tr>
+                    <td><b>工作流设计</b></td>
+                    <td>任务步骤、工具能力</td>
+                    <td>流程图 + 工具接口 + 回退规则</td>
+                    <td>每个工具动作有权限限制及失败处理</td>
+                  </tr>
+                  <tr>
+                    <td><b>程序编写</b></td>
+                    <td>已确认的需求与接口</td>
+                    <td>可分测模块 + 日志与配置</td>
+                    <td>输入验证、错误处理、权限检查已实现</td>
+                  </tr>
+                  <tr>
+                    <td><b>测试</b></td>
+                    <td>验收标准、测试数据</td>
+                    <td>可重复执行的测试记录</td>
+                    <td>正常与异常情境均符合预期</td>
+                  </tr>
+                  <tr>
+                    <td><b>部署监控</b></td>
+                    <td>测试结果、目标环境</td>
+                    <td>上线配置 + 监控项 + 回滚方案</td>
+                    <td>小范围运行可观察，异常可介入</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
+            <p class="desc">相关术语：<a href="glossary.html#g-adlc">ADLC</a> · <a href="glossary.html#g-eval">Eval</a></p>
+            <div><a class="cross-link" href="../index.html">核心概念 →</a> <a class="cross-link" href="p3.html">技术栈与选型 →</a> <a class="cross-link" href="p10.html">评测与可观测性 →</a></div>
+            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

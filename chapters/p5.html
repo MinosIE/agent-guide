@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>实战与避坑 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p5">
+          <div class="page-hero">
+            <h2><i data-lucide="shield"></i> 实战与避坑</h2>
+            <p class="sub">
+              从 Demo 到生产，中间隔着一整个工程化鸿沟。多数 Agent 项目死在 POC
+              阶段。
+            </p>
+          </div>
+
+          <div class="card" id="p5-compare">
+            <div class="card-head">
+              <span class="tag">Gap</span>
+              <h3>Demo vs 生产环境</h3>
+            </div>
+            <div class="vs">
+              <div class="vs-col vs-demo">
+                <div class="vs-head"><i data-lucide="triangle-alert"></i> Demo 阶段的典型做法</div>
+                <ul>
+                  <li>单次会话，上下文随关随丢</li>
+                  <li>直接裸调用几个 Function</li>
+                  <li>简单向量相似度检索</li>
+                  <li>人工试聊觉得"还行"就算通过</li>
+                  <li>不管成本，反正是测试</li>
+                  <li>print 打日志</li>
+                </ul>
+              </div>
+              <div class="vs-col vs-prod">
+                <div class="vs-head">✅ 生产环境的工程要求</div>
+                <ul>
+                  <li>跨会话跨系统的持久化记忆（状态外置）</li>
+                  <li>权限隔离、审计日志、超时与熔断</li>
+                  <li>混合检索 + 重排 + 溯源</li>
+                  <li>黄金数据集 + 自动化评测门禁</li>
+                  <li>模型路由、缓存、预算硬限</li>
+                  <li>全链路 Trace + SLO 告警</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="p5-security">
+            <div class="card-head">
+              <span class="tag">Security</span>
+              <h3>安全、权限与治理（重中之重）</h3>
+            </div>
+            <p class="desc">
+              Agent 会主动调用外部系统，安全是生产环境的生命线。
+            </p>
+            <div class="note warn" style="margin-top: 0">
+              <span class="ni">🚨</span
+              ><span
+                ><b>权限最小化原则：</b
+                >从不可逆操作（删数据）和高权限操作（发邮件、执行支付）开始极其危险。应从规则清楚、结果可核对、出错影响可控的任务切入。</span
+              >
+            </div>
+            <div class="table-wrap" style="margin-top: 16px">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 180px">防护措施</th>
+                    <th>具体做法</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>权限检查</b></td>
+                    <td>
+                      工具调用前由程序重新校验参数与数据范围，不因模型提出就直接执行
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>人工介入</b></td>
+                    <td>
+                      关键高风险操作（对外邮件、改库、资金）前设立人工确认节点
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>输入过滤</b></td>
+                    <td>敏感词过滤、提示注入检测前置到入口层</td>
+                  </tr>
+                  <tr>
+                    <td><b>审计日志</b></td>
+                    <td>记录每一次决策、工具调用与输出，可追溯可回放</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="p5-mistakes">
+            <div class="card-head">
+              <span class="tag">Pitfalls</span>
+              <h3>新手五大误区</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 280px">误区</th>
+                    <th>纠正</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>把 Agent 当"高级聊天框"来做</b></td>
+                    <td>
+                      建立认知：模型决定上限，工程决定下限，评估决定能不能上线
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>一上来就追求自主多智能体</b></td>
+                    <td>
+                      按"路由 → 工具调用 → 单步 ReAct → 计划执行 →
+                      多智能体"的路径演进，不要跳步
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>忽视评估，凭感觉判断好坏</b></td>
+                    <td>
+                      必须建立评测集，量化任务完成率、幻觉率、工具调用准确率
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>RAG 只做"切 chunk + 向量化"</b></td>
+                    <td>
+                      生产级检索是"查询改写 → 混合检索 → 融合 → 重排 →
+                      阈值过滤"的流水线
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>忽视成本与延迟</b></td>
+                    <td>
+                      设计模型路由（简单任务用轻量模型）、缓存策略和预算监控
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
+            <p class="desc">相关术语：<a href="glossary.html#g-guardrail">Guardrail</a> · <a href="glossary.html#g-injection">提示注入</a></p>
+            <div><a class="cross-link" href="p13.html">按现象排错 →</a> <a class="cross-link" href="p11.html">成本、延迟与安全治理 →</a> <a class="cross-link" href="p10.html">评测与可观测性 →</a></div>
+            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

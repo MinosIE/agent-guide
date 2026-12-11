@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>六个月学习路线 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p4">
+          <div class="page-hero">
+            <h2><i data-lucide="rocket"></i> 六个月学习路线</h2>
+            <p class="sub">
+              一条经过验证的路径：先地基、再核心、后实战，每月都有可交付的产出。
+            </p>
+          </div>
+
+          <div class="card" id="p4-stages">
+            <div class="card-head">
+              <span class="tag">Roadmap</span>
+              <h3>从 0 到 1 的六个阶段</h3>
+            </div>
+            <div class="road" style="margin-top: 10px">
+              <div class="road-item done">
+                <div class="road-dot">1</div>
+                <div class="road-head">
+                  <h4>第 1 月 · 打底筑基</h4>
+                  <span class="badge b-g">入门</span>
+                </div>
+                <p>掌握编程基础与 AI 概念，理解模型能力边界而非数学推导。</p>
+                <div class="chips">
+                  <span class="chip core">Python 异步 + FastAPI</span
+                  ><span class="chip core">LLM 原理</span
+                  ><span class="chip core">Prompt 工程</span
+                  ><span class="chip">Git / Docker 基础</span
+                  ><span class="chip">Function Calling 概念</span>
+                </div>
+              </div>
+              <div class="road-item">
+                <div class="road-dot">2</div>
+                <div class="road-head">
+                  <h4>第 2–3 月 · 核心攻坚</h4>
+                  <span class="badge b-b">进阶</span>
+                </div>
+                <p>拿下 Agent 两大支柱，产出「企业知识库问答机器人」项目。</p>
+                <div class="chips">
+                  <span class="chip core">RAG 完整链路</span
+                  ><span class="chip core">MCP 协议与工具注册</span
+                  ><span class="chip">混合检索 + 重排</span
+                  ><span class="chip">权限控制与重试</span>
+                </div>
+              </div>
+              <div class="road-item">
+                <div class="road-dot">3</div>
+                <div class="road-head">
+                  <h4>第 4 月 · 框架与状态</h4>
+                  <span class="badge b-b">进阶</span>
+                </div>
+                <p>掌握主流框架，处理有状态、多步骤的复杂流程。</p>
+                <div class="chips">
+                  <span class="chip core">LangChain / LlamaIndex 深入</span
+                  ><span class="chip core">LangGraph 状态机</span
+                  ><span class="chip">向量库选型与调优</span>
+                </div>
+              </div>
+              <div class="road-item">
+                <div class="road-dot">4</div>
+                <div class="road-head">
+                  <h4>第 5 月 · 完整项目</h4>
+                  <span class="badge b-b">进阶</span>
+                </div>
+                <p>
+                  从 0 到 1 做一个生产级 Agent：自动化运维 / 数据分析 /
+                  多轮客服任选其一。必须包含任务规划循环、Redis
+                  会话管理、错误降级策略、完整日志监控。
+                </p>
+                <div class="chips">
+                  <span class="chip core">ReAct / Plan-and-Execute</span
+                  ><span class="chip core">降级与重试</span
+                  ><span class="chip">LangSmith / Langfuse</span>
+                </div>
+              </div>
+              <div class="road-item">
+                <div class="road-dot">5</div>
+                <div class="road-head">
+                  <h4>第 6 月 · 精通拓展</h4>
+                  <span class="badge b-r">精通</span>
+                </div>
+                <p>向生产部署、性能优化与前沿方向延伸。</p>
+                <div class="chips">
+                  <span class="chip core">vLLM / Ollama 部署</span
+                  ><span class="chip core">多智能体协作</span
+                  ><span class="chip">评测集自动化</span
+                  ><span class="chip">LoRA 微调</span
+                  ><span class="chip">多模态 / 具身智能</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="p4-resources">
+            <div class="card-head">
+              <span class="tag">资源</span>
+              <h3>核心学习资源</h3>
+            </div>
+            <div class="stack">
+              <div class="stack-col">
+                <div class="col-head lv1"><i data-lucide="book-open"></i> 文档与教程</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>官方文档</b
+                  ><span
+                    >LangChain / LlamaIndex / AutoGen 文档是第一手资料</span
+                  >
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>技术社区</b
+                  ><span>掘金、CSDN、腾讯云开发者社区的 Agent 专栏</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>经典论文</b
+                  ><span>ReAct、Reflexion、Toolformer 及其解读博客</span>
+                </div>
+              </div>
+              <div class="stack-col">
+                <div class="col-head lv2"><i data-lucide="layers"></i> 实战平台与工具</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>开发框架</b
+                  ><span>LangChain · LangGraph · LlamaIndex · AutoGen</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>一站式平台</b
+                  ><span>Dify · Coze · FastGPT（适合快速搭建）</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>可观测 / 向量库</b
+                  ><span>LangSmith · Langfuse ｜ Milvus · Chroma · FAISS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
+            <p class="desc">相关术语：<a href="glossary.html#g-rag">RAG</a> · <a href="glossary.html#g-eval">Eval</a></p>
+            <div><a class="cross-link" href="p12.html">生产案例拆解 →</a> <a class="cross-link" href="p6.html">职业发展 →</a></div>
+            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

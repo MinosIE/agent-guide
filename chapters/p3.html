@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>技术栈与选型 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p3">
+          <div class="page-hero">
+            <h2><i data-lucide="layers"></i> 技术栈与选型</h2>
+            <p class="sub">
+              Agent
+              开发的技术栈"不深但很宽"——按三个层级逐层攻克，每一层都有明确的最低要求。
+            </p>
+          </div>
+
+          <div class="card" id="p3-stack">
+            <div class="card-head">
+              <span class="tag">Stack</span>
+              <h3>三层技能栈</h3>
+            </div>
+            <p class="desc">
+              颜色代表层级：<span class="badge b-b">基础层 · 必备</span>
+              <span class="badge b-g">核心层 · 重点</span>
+              <span class="badge b-r">进阶层 · 加分</span>
+            </p>
+            <div class="stack">
+              <div class="stack-col">
+                <div class="col-head lv1">🟣 基础层 — 入行必备</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>Python 工程</b
+                  ><span>异步编程、装饰器、类型注解、FastAPI</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>LLM 原理</b
+                  ><span>Transformer 直觉理解、API 调用、能力边界</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>Prompt 工程</b
+                  ><span>System Prompt、CoT、Few-shot、结构化输出</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--brand)"></span
+                  ><b>后端基础</b
+                  ><span>接口设计、MySQL / Redis、Git、HTTP</span>
+                </div>
+              </div>
+              <div class="stack-col">
+                <div class="col-head lv2">🟢 核心层 — 求职重点</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>RAG 检索增强</b
+                  ><span>解析 → 分块 → 向量化 → 检索 → 重排 → 生成</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>工具调用</b
+                  ><span>Function Calling、MCP 协议、参数校验与重试</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>记忆与规划</b
+                  ><span>ReAct、Plan & Execute、Reflexion、状态机</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--green)"></span
+                  ><b>Agent 框架</b
+                  ><span>精通 1–2 个：LangChain / LangGraph / LlamaIndex</span>
+                </div>
+              </div>
+              <div class="stack-col">
+                <div class="col-head lv3">🟠 工程层 — 生产必备</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--amber)"></span
+                  ><b>向量数据库</b
+                  ><span>Milvus、Chroma、FAISS、Pinecone 选型调优</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--amber)"></span
+                  ><b>部署运维</b
+                  ><span>Docker、K8s、vLLM / Ollama 推理加速</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--amber)"></span
+                  ><b>可观测性</b><span>LangSmith、Langfuse 全链路追踪</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--amber)"></span
+                  ><b>评估体系</b
+                  ><span>评测集构建、LLM-as-a-Judge、成本监控</span>
+                </div>
+              </div>
+              <div class="stack-col">
+                <div class="col-head lv3">🔴 进阶层 — 稀缺溢价</div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--red)"></span
+                  ><b>多智能体协作</b
+                  ><span>AutoGen、CrewAI、MetaGPT 多角色分工</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--red)"></span
+                  ><b>模型微调</b
+                  ><span>LoRA / QLoRA 实操、数据准备与训练流程</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--red)"></span
+                  ><b>多模态</b><span>文本 / 图像 / 音频跨模态处理</span>
+                </div>
+                <div class="stack-item">
+                  <span class="dot" style="background: var(--red)"></span
+                  ><b>具身智能</b><span>人形机器人场景、Agent × 物理世界</span>
+                </div>
+              </div>
+            </div>
+            <div class="note tip">
+              <span class="ni">✅</span
+              ><span
+                ><b>最低入行门槛：</b>基础层全部 + 核心层的 RAG 与工具调用 +
+                熟悉 LangChain +
+                <b>一个完整的端到端项目经验</b
+                >。项目经验往往比学历更具竞争力。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p3-framework">
+            <div class="card-head">
+              <span class="tag">选型</span>
+              <h3>框架对比与决策三问法</h3>
+            </div>
+            <p class="desc">选框架不是选"最好的"，而是选"最适合场景的"。</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>框架</th>
+                    <th>定位</th>
+                    <th>优势场景</th>
+                    <th>劣势 / 风险</th>
+                    <th>适合谁</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>LangChain</b></td>
+                    <td>通用编排"零件箱"</td>
+                    <td>快速原型、丰富集成</td>
+                    <td>抽象厚、调试成本高</td>
+                    <td>中小团队快速验证交付</td>
+                  </tr>
+                  <tr>
+                    <td><b>LangGraph</b></td>
+                    <td>有状态工作流引擎</td>
+                    <td>可控多步流程、复杂状态机</td>
+                    <td>学习曲线较陡</td>
+                    <td>生产级复杂流程</td>
+                  </tr>
+                  <tr>
+                    <td><b>LlamaIndex</b></td>
+                    <td>数据驱动，专注 RAG</td>
+                    <td>知识库问答、文档解析</td>
+                    <td>复杂推理决策偏弱</td>
+                    <td>数据密集型应用</td>
+                  </tr>
+                  <tr>
+                    <td><b>AutoGen</b></td>
+                    <td>多智能体对话协作</td>
+                    <td>多角色协作、代码生成</td>
+                    <td>生产慎用，高并发延迟</td>
+                    <td>研究型与协作任务</td>
+                  </tr>
+                  <tr>
+                    <td><b>CrewAI</b></td>
+                    <td>角色化团队编排</td>
+                    <td>模拟团队分工、流程自动化</td>
+                    <td>灵活性有限</td>
+                    <td>固定流程的企业自动化</td>
+                  </tr>
+                  <tr>
+                    <td><b>Dify / Coze</b></td>
+                    <td>一站式平台</td>
+                    <td>快速搭建、业务自助</td>
+                    <td>定制深度受限</td>
+                    <td>业务团队轻量应用</td>
+                  </tr>
+                  <tr>
+                    <td><b>自研运行时</b></td>
+                    <td>模型 SDK + 自建</td>
+                    <td>性能、权限、可观测极致可控</td>
+                    <td>开发与维护成本高</td>
+                    <td>对生产有极致要求的团队</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info">
+              <span class="ni"><i data-lucide="target"></i></span
+              ><span
+                ><b>决策三问法（按序回答）：</b>① 需要多个 AI 分工合作？→
+                AutoGen / CrewAI / LangGraph　② 想靠现成模块快速拼原型？→
+                LangChain / LlamaIndex　③ 瓶颈在数据怎么进模型？→
+                LlamaIndex。都不是，再考虑平台型或自研。</span
+              >
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
+            <p class="desc">相关术语：<a href="glossary.html#g-react">ReAct</a> · <a href="glossary.html#g-rag">RAG</a></p>
+            <div><a class="cross-link" href="p7.html">提示词与上下文 →</a> <a class="cross-link" href="p8.html">记忆与检索 →</a> <a class="cross-link" href="p9.html">工具与多 Agent →</a></div>
+            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

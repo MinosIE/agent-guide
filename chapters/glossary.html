@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>术语表 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="glossary">
+          <div class="page-hero">
+            <h2><i data-lucide="book-open"></i> 术语表</h2>
+            <p class="sub">Agent 开发高频术语速查。正文首次出现时链接到这里，避免反复解释。</p>
+          </div>
+
+          <div class="card" id="glossary-list">
+            <div class="card-head"><span class="tag">速查</span><h3>核心术语</h3></div>
+            <dl class="glossary-grid">
+              <div class="gloss-item" id="g-llm"><dt>LLM · 大语言模型</dt><dd>Agent 的"大脑"，负责理解、推理与生成决策。可替换组件，不等于 Agent 本身。</dd></div>
+              <div class="gloss-item" id="g-agent"><dt>Agent · 智能体</dt><dd>以模型为核心，具备记忆、工具与任务规划能力，能感知—决策—行动—修正的闭环系统。</dd></div>
+              <div class="gloss-item" id="g-adlc"><dt>ADLC</dt><dd>Agent Development Life Cycle，本指南归纳的八阶段开发生命周期，类比软件工程的 SDLC。</dd></div>
+              <div class="gloss-item" id="g-memory"><dt>Memory · 记忆</dt><dd>短期记忆即对话上下文；长期记忆通常借向量库或结构化存储沉淀知识与偏好。</dd></div>
+              <div class="gloss-item" id="g-rag"><dt>RAG · 检索增强生成</dt><dd>先从知识库检索相关片段，再拼进上下文交给模型生成，降低幻觉并注入私有知识。</dd></div>
+              <div class="gloss-item" id="g-tool"><dt>Tool Calling · 工具调用</dt><dd>模型输出结构化调用意图（函数名 + 参数），由程序执行并把结果回填上下文。</dd></div>
+              <div class="gloss-item" id="g-react"><dt>ReAct</dt><dd>Reason + Act 的循环范式：思考、调用工具、观察结果，再决定下一步，直到任务完成。</dd></div>
+              <div class="gloss-item" id="g-orchestration"><dt>Orchestration · 编排</dt><dd>决定任务顺序、分支、并行、重试与异常处理的骨架逻辑，是连接各模块的骨架。</dd></div>
+              <div class="gloss-item" id="g-eval"><dt>Eval · 评测</dt><dd>用固定数据集与指标衡量 Agent 质量，是判断能否上线的依据，而非靠人工感觉。</dd></div>
+              <div class="gloss-item" id="g-judge"><dt>LLM-as-judge</dt><dd>用另一个模型按评分规则给输出打分，适合大规模自动化评测，但需校准偏差。</dd></div>
+              <div class="gloss-item" id="g-tracing"><dt>Tracing · 链路追踪</dt><dd>记录每一步的输入、工具调用、耗时与成本，用于定位失败环节与回放问题。</dd></div>
+              <div class="gloss-item" id="g-guardrail"><dt>Guardrail · 护栏</dt><dd>输入/输出过滤、权限边界、敏感信息脱敏等约束，保证 Agent 不越权、不越界。</dd></div>
+              <div class="gloss-item" id="g-injection"><dt>提示注入</dt><dd>外部内容携带恶意指令诱导模型忽略系统提示，是 Agent 调用工具时的高危风险。</dd></div>
+              <div class="gloss-item" id="g-token"><dt>Token</dt><dd>模型处理文本的基本单位，直接决定上下文容量、延迟与调用成本。</dd></div>
+            </dl>
+            <a class="cross-link" href="../index.html">回到：核心概念 →</a>
+            <a class="cross-link" href="p10.html">延伸：评测与可观测性 →</a>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>记忆与检索 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p8">
+          <div class="page-hero">
+            <h2><i data-lucide="brain"></i> 记忆与检索</h2>
+            <p class="sub">让 Agent 记住该记的、忘掉该忘的，并用 RAG 把私有知识带进上下文。</p>
+          </div>
+
+          <div class="card" id="p8-memory">
+            <div class="card-head"><span class="tag">基础</span><h3>短期与长期记忆</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:130px">维度</th><th>短期记忆</th><th>长期记忆</th></tr></thead>
+                <tbody>
+                  <tr><td><b>存放位置</b></td><td>当前上下文窗口</td><td>向量库 / 数据库 / 文件</td></tr>
+                  <tr><td><b>生命周期</b></td><td>会话内，随窗口淘汰</td><td>跨会话持久</td></tr>
+                  <tr><td><b>内容</b></td><td>最近对话、工具结果</td><td>用户偏好、领域知识、历史结论</td></tr>
+                  <tr><td><b>风险</b></td><td>上下文溢出、旧信息干扰</td><td>数据过期、权限泄漏、召回噪声</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info"><span class="ni"><i data-lucide="lightbulb"></i></span><span>不要把所有东西都塞进长期记忆。先问"下次会话真的需要它吗"，再决定写入。</span></div>
+            <a class="cross-link" href="glossary.html#g-memory">术语：Memory →</a>
+          </div>
+
+          <div class="card" id="p8-rag">
+            <div class="card-head"><span class="tag">链路</span><h3>RAG 的六步链路</h3></div>
+            <p class="desc">用户问题 → 改写 / 拆解 → 向量检索 → 重排序 → 拼入上下文 → 生成并标注来源。每一步都可以单独评测，出问题先定位是哪一步。</p>
+            <pre><code class="language-plaintext">问题 → query 改写 → 向量检索 top-k → rerank → 组上下文 → LLM 生成   # 主线：把问题变成带资料的回答
+                 ↑                                        ↓       # 左下是知识来源，右下是输出兜底
+              知识库切分/索引                       引用溯源 + 无答案兜底  # 支撑：先建库，再保证答案可追溯</code></pre>
+            <div class="note warn"><span class="ni"><i data-lucide="triangle-alert"></i></span><span>检索命中不等于答案正确。必须设置"资料不足"兜底分支，否则模型会用检索片段硬凑答案。</span></div>
+            <a class="cross-link" href="glossary.html#g-rag">术语：RAG →</a>
+          </div>
+
+          <div class="card" id="p8-store">
+            <div class="card-head"><span class="tag">选型</span><h3>向量存储怎么选</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>方案</th><th>适合</th><th>注意点</th></tr></thead>
+                <tbody>
+                  <tr><td>FAISS</td><td>本地原型、离线实验</td><td>只是索引库，持久化与元数据要自己做</td></tr>
+                  <tr><td>Chroma</td><td>小团队快速起步</td><td>规模上来后要评估性能与运维</td></tr>
+                  <tr><td>Qdrant / Milvus</td><td>生产级规模、过滤检索</td><td>需要独立服务与容量规划</td></tr>
+                  <tr><td>pgvector</td><td>已有 PostgreSQL、强事务一致性</td><td>超大规模向量检索性能有限</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="p8-eval">
+            <div class="card-head"><span class="tag">评估</span><h3>召回质量怎么量化</h3></div>
+            <p class="desc">先用小标注集测三件事：<strong>命中率</strong>（正确答案是否在 top-k）、<strong>排序质量</strong>（是否排在前几位）、<strong>无答案识别率</strong>（库里没有时能否拒答）。只有召回稳定，生成质量才有意义。</p>
+            <div>
+              <a class="cross-link" href="p10.html">下一步：评测体系 →</a>
+              <a class="cross-link" href="p7.html">回看：上下文预算 →</a>
+            </div>
+            <p class="source-note">数据口径：选型对比为定性归纳；生产选型请按实际数据规模、QPS 与运维能力压测后决定。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

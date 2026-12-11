@@ -1,105 +1,130 @@
 # Agent.md
 
-> 面向 AI Agent 的项目开发指南（不是 README）。最后更新：2026-12-11 · 适用版本：单文件静态站 v0.1。
-> 维护约定：改动架构 / 章节 id / 交互 / 约定后，必须同步更新本文件对应小节。
+> 面向 AI Agent 的项目开发指南（不是 README）。最后更新：2026-12-11 · 适用版本：多文件静态站 v0.2。
+> 维护约定：改动架构 / 页面 URL / 导航 / 搜索索引 / 交互约定后，必须同步更新本文件对应小节。
 > 说明：按用户指定文件名为 `Agent.md`；若工具约定 `AGENTS.md`，内容可原样迁移。
 
 ## 0. 快速上手（30 秒版）
 
-- 项目一句话：单文件静态知识站，介绍 Agent 开发的六大主题（概念、流程、选型、路线、实战、职业）。
-- 技术栈：原生 HTML + CSS + JavaScript，单文件 `index.html`（约 54 KB）；无框架、无依赖、无构建、无后端。
-- 运行：`open index.html`（`file://` 可直接打开）或 `python3 -m http.server 8000` → `http://localhost:8000`。
+- 项目一句话：多文件静态知识站，13 章 + 术语表，介绍 Agent 开发全流程与排错。
+- 技术栈：原生 HTML + CSS + ES5 风格 JavaScript；14 个 HTML 页面、1 份 CSS、2 份 JS、2 份本地 vendor 库（highlight.js、Lucide）；无框架、无 CDN、无构建、无后端。
+- 运行：`open index.html`（`file://` 可用）或 `python3 -m http.server 8000` → `http://localhost:8000`。
+- 部署：GitHub Pages，分支 `main`，目录 `/ (root)`，站点根 `https://minosie.github.io/agent-guide/`。
 - 改代码前必读：本文件 §3；改内容前先看 `readme.md`「内容地图」。
 
 ## 1. 项目全局认知
 
 ### 1.1 项目目标与定位
 
-把 Agent 开发知识组织成可顺序阅读的六章：先建立概念，再走开发流程与技术选型，然后给学习路线，最后落到实战避坑与职业发展。产物是面向人的静态网页，不是给外部 Agent 消费的 DSL / schema。
+把 Agent 开发知识组织成可顺序阅读、也可按页直达的 13 章 + 术语表：概念 → 流程 → 选型 → 上下文 → 记忆 → 工具 → 评测 → 治理 → 案例 → 成长，另附按现象检索的排错手册。产物是面向人的静态网页，不是给外部 Agent 消费的 DSL / schema。
 
 ### 1.2 整体架构
 
 ```
 agent-guide/
-├── index.html   # 唯一实现：样式 + 结构 + 内容 + 交互
-├── readme.md    # 人读：内容地图与路线图
-└── Agent.md     # Agent 读：本指南
+├── index.html                 # p1 核心概念（首页）
+├── chapters/
+│   ├── p2.html … p13.html     # 第 2–13 章独立页面
+│   └── glossary.html          # 术语表
+├── assets/css/style.css       # 全站样式；暗色令牌 + Lucide 尺寸 + 高亮配色
+├── assets/js/site.js          # NAV + 侧栏 + 主题 + 搜索 + 图标/高亮初始化
+├── assets/js/search-index.js  # SEARCH_INDEX 数组，驱动站内搜索
+├── assets/vendor/highlight.min.js  # 本地代码高亮库
+├── assets/vendor/lucide.min.js     # 本地 SVG 图标库
+├── readme.md                  # 人读：内容地图与维护说明
+└── Agent.md                   # Agent 读：本指南
 ```
 
-单文件内部分层（自上而下）
+每个 HTML 页结构相同：
 
 ```
-index.html
-├── <style> 1-737           :root 主题令牌 → 布局 → 组件 → 响应式 @media
-├── <div class="layout">
-│   ├── <aside> 742-776     品牌 + <nav id="nav"> 6 个 .nav-item + 侧栏页脚
-│   └── <main> 779-1640     6 个 section.page[id=p1..p6]，仅 .active 可见
-└── <script> 1643-1655      导航点击 → 切换 .active → scrollTo(0)
+<head>
+  window.SITE_BASE = '' | '../'
+  <link rel="stylesheet" href="{base}assets/css/style.css">
+  内联脚本：读 localStorage('agent-theme') 设置 data-theme（防闪烁）
+<body>
+  <div class="layout">
+    <div id="sidebar-root">     ← site.js 注入导航
+    <main><section class="page active" id="pN">…正文…</section></main>
+  </div>
+  <div id="search-root">        ← site.js 注入搜索弹层
+  <script src="{base}assets/vendor/highlight.min.js">
+  <script src="{base}assets/vendor/lucide.min.js">
+  <script src="{base}assets/js/search-index.js">
+  <script src="{base}assets/js/site.js">
 ```
-
-> 行号为 2026-12-11 快照，仅用于定位；以文本锚点为准。
 
 ### 1.3 技术栈说明
 
 | 项 | 实际值 |
 |---|---|
-| 语言 | HTML5 / CSS3 / ES6+（原生，无 TypeScript） |
-| 结构 | 单个 HTML 文件内联 `<style>` 与 `<script>` |
-| 样式 | CSS 自定义属性主题 + Flex / Grid + `@media` 响应式（约 690 行起） |
+| 语言 | HTML5 / CSS3 / ES5 风格 JavaScript（无 TypeScript、无 ES Module） |
+| 页面 | 14 个独立 HTML，共享 CSS 与 JS；无 SPA 框架 |
+| 路由 | 真实页面 URL；章内锚点用 `#id`；浏览器前进 / 后退原生可用 |
+| 样式 | CSS 自定义属性主题 + Flex / Grid + `@media`；`html[data-theme="dark"]` 覆盖令牌 |
 | 依赖 / 构建 / 测试 | 无 `package.json`、无锁文件、无 CI、无自动化测试 |
-| 数据 | 内容硬编码在 HTML；统计数字为静态文案，无接口 |
+| 数据 | 文案与统计数字内联在 HTML；搜索索引是本地 JS 数组，无 fetch |
+| 本地库 | highlight.js 11.11.1（代码高亮）、Lucide 0.468.0（SVG 图标），均在 `assets/vendor/` |
 
 ### 1.4 核心模块职责
 
 | 模块 | 位置 | 负责 | 不负责 |
 |---|---|---|---|
-| 主题令牌 | `<style>` 内 `:root`（约 8-28 行） | 统一颜色、圆角、阴影、间距 | 不承载业务文案 |
-| 侧栏导航 | `<nav id="nav">`（750-772 行） | 章节入口与当前项高亮 | 不承载正文 |
-| 章节容器 | `<main>` 内 `section.page`（781-1639 行） | 存放六章知识内容 | 不处理切换逻辑 |
-| 切换交互 | `<script>`（1643-1655 行） | 点击导航切换 `.active` 并回顶 | 不做路由 / 持久化 / 深链 |
-| 响应式 | `@media` 块（约 690 行起） | 窄屏布局降级 | 不定义新主题色 |
+| 章节页面 | `index.html`、`chapters/*.html` | 存放正文、卡片锚点、跨章链接 | 不渲染导航，不写主题逻辑 |
+| 全站样式 | `assets/css/style.css` | 布局、组件、暗色令牌、响应式 | 不放业务文案 |
+| 导航与交互 | `assets/js/site.js` | `NAV` 数据、侧栏渲染、当前页高亮、主题、搜索弹层 | 不加载章节内容 |
+| 搜索索引 | `assets/js/search-index.js` | `SEARCH_INDEX` 标题 / 摘要 / 关键词 | 不执行搜索（由 site.js 过滤） |
+| 本地库 | `assets/vendor/*.min.js` | 代码语法高亮与 SVG 图标渲染 | 不放业务逻辑 |
+| 术语表 | `chapters/glossary.html` | 提供 `#g-*` 锚点供正文链接 | 不重复展开正文概念 |
 
 ### 1.5 数据流 / 业务流程
 
-点击 `.nav-item[data-page]` → JS 移除所有 `.nav-item.active` 与 `.page.active` → 给被点项加 `.active` → `document.getElementById(dataset.page).classList.add('active')` → `window.scrollTo({ top: 0 })` → CSS `.page.active { display: block }` 渲染章节。
-
-首屏：`p1` 默认带 `.active`。
+- 页面加载 → 前置脚本读 `localStorage('agent-theme')` 设 `data-theme` → CSS 应用主题 → `site.js` 用 `currentId()` 从 `location.pathname` 识别当前页 → 渲染侧栏并给对应项加 `.active`。
+- 点击导航 → 浏览器直接跳转真实页面 URL（无 JS 拦截）。
+- 按 `/` 或点搜索 → 打开弹层 → 对 `SEARCH_INDEX` 的 `title + summary + keywords` 做小写包含匹配 → 渲染结果链接 → `Esc` 或点遮罩关闭。
+- 按 `T` 或点主题按钮 → 切换 `data-theme` → 写回 `localStorage`。
 
 ### 1.6 关键设计原则
 
-- 单文件优先：新增内容写入 `index.html` 的 `<main>`，不引入外部依赖。
-- 主题色只走 `:root` CSS 变量，禁止在组件里硬编码品牌色值。
-- `data-page` 与 `section.page#id` 必须一一对应，且成对新增 / 删除。
-- 页面统一范式：`.page-hero` → 可选 `.stat-row` → 若干 `.card` → 可选 `.note`。
+- 真实多页，不做 SPA：深链、刷新、前进 / 后退交给浏览器，JS 只负责共享 UI。
+- 所有页面必须设置正确的 `SITE_BASE` 与资源路径：根页 `''` + `assets/...`，章节页 `'../'` + `../assets/...`。
+- 暗色主题只覆盖 `:root` 令牌，禁止在组件里重复写一套暗色样式。
+- 正文统一范式：`.page-hero` → 若干带 `id` 的 card → 延伸 card（术语 + 跨章 + 口径说明）。不加本页目录。
+- 新增页面必须同时登记 `NAV` 与 `SEARCH_INDEX`；二者是导航与搜索的唯一数据源。
 
 ## 2. 开发规则
 
 ### 2.1 代码组织规范
 
-- 保持 `<style>` → `<aside>` → `<main>` → `<script>` 的顺序，大区块用 `<!-- ===== -->` 注释分隔。
-- 新章节追加到 `<main>` 末尾，id 用 `pN` 递增；不要插在现有章节中间导致编号错位。
+- 每页 `<head>` / `<body>` 骨架从现有页面复制，保持脚本加载顺序：`search-index.js` 先于 `site.js`。
+- 新章节文件名用 `pN.html`，按学习顺序追加；不要重排已有编号，否则所有外部链接失效。
+- 大区块用 `<!-- ===== -->` 注释分隔；正文按 card 分块，每块一个明确主题。
 
 ### 2.2 命名规范
 
-- 章节 id / `data-page`：`p1`…`p6`，全小写。
-- class 用 kebab-case；CSS 变量用 `--name`；语义组件名沿用现有 `.card` / `.table-wrap` / `.note` / `.tag` / `.stat`。
+- 页面 id 与文件名：`p1`…`p12`、`glossary`；全小写。
+- 卡片锚点：`pN-<short>`（如 `p8-rag`）；术语锚点：`g-<term>`（如 `g-eval`）。
+- class 用 kebab-case；CSS 变量用 `--name`；沿用 `.card` / `.table-wrap` / `.note` / `.tag` / `.stat` / `.cross-link` / `.glossary-grid`。
 
 ### 2.3 文件结构约定
 
-每个 `.page` 内：`.page-hero`（h2 + p.sub）→ 可选 `.stat-row` → 若干 `.card`（`.card-head` + `.desc` + 表格 / 网格）→ 可选 `.note`。
+单个 card 内：`.card-head`（tag + h3）→ `.desc` → 可选 `.table-wrap` / `pre` / `.grid-4` → 可选 `.note` → `.cross-link` → 可选 `.source-note`。演示代码块的**每一行**都要用 `#` 注释解释该行作用，面向新手读者；流程图也照此处理。
 
 ### 2.4 模块拆分原则
 
-当前禁止拆分文件。触发拆分的阈值：章节数 > 12 或 `index.html` > 100 KB；拆分时必须保留章节 id 与导航 `data-page` 的一致性。
+当前结构即目标结构，禁止再拆成按组件切分的模块。已拆出 CSS 与两份 JS；后续若加功能，优先扩展现有 `site.js`，不要引入构建工具。
 
 ### 2.5 API / 数据模型规范
 
-- 无 API、无 schema、无后端；所有文案与统计数字内联在 HTML。
-- 变更统计数字时，必须同时给出来源链接与口径（见 `readme.md` P0 规划）。
+- 无 API、无后端、无 fetch；搜索数据来自 `window.SEARCH_INDEX` 数组。
+- 章节条目至少包含 `id`、`icon`、`title`、`summary`、`keywords`；`id` 必须与页面 id 一致。
+- 统计数字为静态文案；示意数字必须在正文标注口径，见 `index.html#data-note`。
 
 ### 2.6 错误处理方式
 
-JS 无 try / catch 路径；唯一硬失败点是 `getElementById(it.dataset.page)` 返回 `null` → 点击后抛错且页面空白。新增 / 删除章节时成对维护导航与 section。
+- `pathOf(id)` 依赖 `SITE_BASE`；路径写错会导致资源 404 或链接跳错目录。
+- `currentId()` 无法识别的文件名会回退到 `p1`，表现为侧栏高亮错误而非报错。
+- 搜索索引缺 `id` 或 `SEARCH_INDEX` 未加载时，搜索结果为空但不抛错。
 
 ### 2.7 日志规范
 
@@ -107,88 +132,104 @@ JS 无 try / catch 路径；唯一硬失败点是 `getElementById(it.dataset.pag
 
 ### 2.8 测试要求
 
-无自动化测试。改动后至少在桌面宽度与窄屏各走一遍 6 个导航项，清单见 §3.7。
+无自动化测试。改动后按 §3.7 手工回归，至少覆盖首页、一个新章、术语表、搜索与主题。
 
 ## 3. AI Agent 开发指导（最高优先级）
 
 ### 3.1 改动前必须了解
 
-- 先判断任务属于「改文案 / 加章节」还是「改交互 / 改主题」——前者只碰 `<main>`，后者要按 §3.3 联动。
-- 先读 `index.html` 目标 section 与 `<style>` 中相关令牌，再动手。
-- 先读 `readme.md`「内容地图」，避免与规划中的章节重复。
+- 先判断改的是「某章内容」「全局样式 / 交互」还是「导航 / 搜索数据」——三类改动的影响面完全不同。
+- 改内容只读目标页面；改交互读 `site.js`；改配色读 `style.css` 的 `:root` 与 `html[data-theme="dark"]`。
+- 先读 `readme.md`「内容地图」，避免与已有章节重复。
 
 ### 3.2 禁止随意修改的区域
 
-无生成文件、无锁文件。以下区域视为强约束，改动需全站回归：
+无生成文件、无锁文件。以下区域改动需全站回归：
 
-- `:root` 主题令牌（约 8-28 行）：被全站引用，改一个颜色影响所有页面。
-- `<nav id="nav">`（750-772 行）与 `<script>`（1643-1655 行）：导航与章节耦合，改一处必须改另一处。
-- `@media` 响应式块（约 690 行起）：窄屏布局唯一来源。
-- 不要引入外部 CDN、框架或构建工具——这会破坏「单文件可 `file://` 打开」的约束。
+- `assets/css/style.css` 的 `:root` 与 `html[data-theme="dark"]`：全站令牌，改一处影响所有页面。
+- `assets/js/site.js` 的 `NAV` 与 `pathOf()`：导航数据源与路径生成，改错会导致全站链接失效。
+- 每页 `<head>` 的 `SITE_BASE` 与资源路径：根页与章节页不同，不能统一复制粘贴。
+- 允许且仅允许本地 vendor 库（`highlight.min.js`、`lucide.min.js`）；禁止 CDN 外链、框架和构建工具——静态托管 + `file://` 可打开的约束不能破坏。
 
 ### 3.3 强依赖关系（改动联动表）
 
 | 改什么 | 必须同步改 | 漏改后果 |
 |---|---|---|
-| 新增一章 | `nav` 加 item → `<main>` 加 `section#pN` → `readme.md` 内容地图 → 本文件 §5（共 4 处） | 导航点不到页面，或文档与站点不一致 |
-| 删除 / 重排章节 | `data-page`、`section.id`、`readme.md` 表格、本文件 §1.2 / §5 | 点击空白、锚点失效 |
-| 改主题色 | `:root` 变量 + 所有硬编码引用处 | 局部配色与全站不一致 |
-| 改统计数字 | 侧栏「更新于」日期 + `readme.md` 对应来源说明 | 数据无出处、时间自相矛盾 |
+| 新增一章 | 新建 `chapters/pN.html` → `site.js` 的 `NAV` → `search-index.js` → `readme.md` 内容地图 → 本文件 §1.2 / §5（共 5 处） | 导航看不到、搜不到或文档过期 |
+| 改章节 URL / 文件名 | 所有跨章 `<a href>`、`NAV`、`SEARCH_INDEX`、`readme.md` | 出现 404 链接 |
+| 改主题色 | `:root` + `html[data-theme="dark"]` + 硬编码引用处 | 暗色模式配色错乱 |
+| 改统计数字 | `index.html#data-note` 口径说明 + `readme.md` 状态说明 | 数字无出处、口径自相矛盾 |
 | 加新组件样式 | 桌面样式 + `@media` 窄屏覆盖 | 窄屏溢出 |
+| 改术语锚点 | 所有指向 `glossary.html#g-*` 的链接 | 正文链接落到空处 |
 
 ### 3.4 常见错误模式
 
 | 现象 | 根因 | 正确做法 |
 |---|---|---|
-| 点击导航后一片空白 | `data-page` 与 `section.id` 不一致 | 成对新增，并逐个点击验证 |
-| 某块颜色与全站不符 | 硬编码色值绕过 CSS 变量 | 引用 `--brand` / `--ink-*` 等令牌 |
-| 刷新后总停在第一页 | 交互只切 class，无 URL 路由（当前设计如此） | 不要误判为 bug；需要深链时按 `readme.md` P2 实施 |
-| 窄屏卡片挤压 / 溢出 | 新增网格列未写 `@media` 覆盖 | 在 `@media` 中降为 1~2 列 |
+| 章节页样式或脚本 404 | 复制了根页的 `assets/...` 路径 | 章节页用 `SITE_BASE='../'` + `../assets/...` |
+| 侧栏没有背景 / 宽度 / sticky | 样式仍写在 `aside` 选择器上，实际元素是 `#sidebar-root` | 侧栏样式一律用 `#sidebar-root` |
+| 窄屏搜索 / 主题按钮消失 | 按钮被放进 `.sidebar-footer`，而它在 ≤1100px 被隐藏 | 按钮放在 `.side-actions`，作为侧栏直接子节点 |
+| 图标显示为空 | Lucide 图标名拼错或该版本不存在 | 用 kebab-case 名称，新增前在 `lucide.min.js` 中确认 |
+| 代码块没有高亮 | `<code>` 缺 `language-*` 类，或 vendor 脚本加载顺序错 | 补 `language-python` / `language-plaintext`，vendor 脚本先于 `site.js` |
+| 新页导航不出现 | 只建了 HTML，没加 `NAV` | 按 §3.3 五处同步 |
+| 搜索不到新页 | 没加 `SEARCH_INDEX` | 同上 |
+| 侧栏高亮总是第一页 | `currentId()` 没识别当前文件名 | 文件命名为 `pN.html` 或 `glossary.html` |
+| 暗色模式部分区域不变色 | 组件里硬编码了颜色 | 只用 CSS 变量 |
 
 ### 3.5 推荐开发流程
 
-1. 在 `readme.md` 路线图定位任务，确认章节归属。
-2. 只读 `index.html` 相关 section / 样式块，不全文重写。
-3. 小步修改，保持既有 class 与命名风格。
+1. 在 `readme.md` 确认章节归属，从现有页面复制骨架。
+2. 只改目标文件或对应数据源，不全文重写其他页面。
+3. 按 §3.3 逐项核对联动。
 4. 按 §3.7 回归，并同步 `readme.md` 与本文件。
 
 ### 3.6 Debug 排查顺序
 
-DevTools Console 报错 → 核对 `data-page` 与 `section.id` → 核对 `.page.active` 是否落到目标 section → 核对 `:root` 变量与硬编码色值 → 核对 `@media` 断点（约 690 行起）→ 用 `python3 -m http.server 8000` 排除 `file://` 差异。
+DevTools Console 报错 → 核对 `SITE_BASE` 与资源路径 → 核对 `NAV` / `SEARCH_INDEX` 是否与文件 id 一致 → 核对页面 `<section id>` 与章内锚点 → 核对 CSS 变量与 `data-theme` → 用 `python3 -m http.server 8000` 排除 `file://` 差异。
 
 ### 3.7 如何避免破坏已有功能（回归清单）
 
-- [ ] 6 个导航项逐个点击，均切换到对应内容且高亮正确。
-- [ ] 首屏默认显示 `p1` 核心概念。
-- [ ] 每个 `.page` 都有 `.page-hero`，无空章节。
+- [ ] 14 个页面逐个打开，内容非空、无 404。
+- [ ] 侧栏高亮与当前页面一致，所有跨章链接可达。
+- [ ] 搜索 `/` 打开，输入关键词能命中，结果链接可达，`Esc` 可关闭。
+- [ ] 主题切换生效，刷新后保持。
 - [ ] 桌面与窄屏（约 < 760px）各检查一遍，无横向溢出。
 - [ ] Console 无错误。
-- [ ] `readme.md` 内容地图、本文件 §1.2 / §5 与站点章节数一致。
+- [ ] `readme.md` 内容地图、本文件 §1.2 / §5 与页面数量一致。
 
 ## 4. 文档索引
 
 | 文档 | 路径 | 用途 | 重要度 | 何时查看 |
 |---|---|---|---|---|
-| 唯一实现 | `index.html` | 样式 / 结构 / 内容 / 交互的全部来源 | 🔴 必读 | 任何改动前 |
-| 内容地图与规划 | `readme.md` | 已实现章节、P0/P1/P2 路线图、新增页步骤 | 🔴 必读 | 加内容、定范围 |
-| 本指南 | `Agent.md` | 约束、联动、排查、回归清单 | 🔴 必读 | 改代码前 |
+| 章节页面 | `index.html`、`chapters/*.html` | 全部正文来源 | 🔴 必读 | 改内容前 |
+| 样式 | `assets/css/style.css` | 主题、布局、组件、响应式 | 🟡 常用 | 改外观前 |
+| 导航 / 交互 | `assets/js/site.js` | 导航、主题、搜索逻辑 | 🔴 必读 | 改交互前 |
+| 搜索数据 | `assets/js/search-index.js` | 搜索索引 | 🟡 常用 | 新增页面时 |
+| 本地库 | `assets/vendor/*.min.js` | highlight.js 与 Lucide 的版本来源 | 🟢 参考 | 换版本 / 确认图标名时 |
+| 内容地图 | `readme.md` | 章节清单、规划状态、新增页步骤 | 🔴 必读 | 定范围 |
+| 本指南 | `Agent.md` | 约束、联动、排查、回归 | 🔴 必读 | 改代码前 |
 
 快捷路由
 
-- 页面结构 / 样式 → `index.html` 的 `<style>` 与 `.page`
-- 章节清单 / 下一步写什么 → `readme.md`「内容地图」「内容规划」
+- 页面结构 / 文案 → 对应 `chapters/pN.html`
+- 配色 / 布局 → `assets/css/style.css` 的 `:root` 与 `@media`
+- 导航 / 搜索 / 主题 → `assets/js/site.js` + `search-index.js`
+- 下一步写什么 → `readme.md`「内容地图」「内容规划执行情况」
 - 改动会不会踩坑 → 本文件 §3.2 / §3.3
-- 新增页面步骤 → `readme.md`「如何新增一页」+ 本文件 §3.3
 
 ## 5. 当前项目状态
 
-- 5.1 已完成：6 个章节（核心概念、开发全流程 ADLC、技术栈与选型、六个月学习路线、实战与避坑、职业发展）；单文件静态站可直接打开。
+- 5.1 已完成：13 个正文章节 + 术语表；多文件拆分、深链、站内搜索、深色模式、症状驱动排错手册、代码高亮与 Lucide 图标全部落地；本地服务器验证 19 个资源均返回 200。
 - 5.2 开发中：无。
-- 5.3 未完成计划：见 `readme.md`「内容规划（路线图）」P0 / P1 / P2，不在此重复。
-- 5.4 技术债务：单文件约 54 KB 内联样式与内容，维护成本随章节增长；统计数字为静态文案且无来源链接；无自动化测试。
-- 5.5 已知问题：无 URL 深链 / 历史记录（刷新回到 `p1`）；无站内搜索；无深色模式。
-- 5.6 后续规划：先补来源与可运行示例（P0），再按学习顺序扩章节（P1），最后考虑拆分 / 静态生成器（P2）。
+- 5.3 未完成计划：示意招聘 / 薪资数字待替换为权威来源；章节可运行示例仍可继续扩充。
+- 5.4 技术债务：搜索索引需手工维护，与页面数量存在漂移风险；无自动化测试；示意数字未核实。
+- 5.5 已知问题：无服务端搜索，索引随 JS 下载；术语表条目数量固定为 14 条。
+- 5.6 后续规划：优先核实并替换统计数字，其次为每章补更多可运行示例，再考虑接入链接检查脚本。
 
 ## 6. 变更记录（本文件）
 
-- 2026-12-11：初始化 `readme.md` 与 `Agent.md`，基于 `index.html` 现状建立内容地图、开发规则与改动联动表。
+- 2026-12-11：初始化 `readme.md` 与 `Agent.md`，记录单文件站的内容地图与规则。
+- 2026-12-11：执行 P0+P1+P2，站点拆为 13 页多文件结构，新增 6 章与术语表，加入深链、搜索、深色模式；同步重写两份文档。
+- 2026-12-11：新增 p13 常见问题与排错手册（症状索引），同步导航、搜索索引、内容地图与回归清单；修复窄屏侧栏宽度与按钮隐藏问题。
+- 2026-12-11：本地 vendor highlight.js 11.11.1 与 Lucide 0.468.0；代码块加语言类与高亮配色，页面图标统一改为 Lucide。
+- 2026-12-11：9 个演示代码块全部改为逐行中文注释，并写入 §2.3 约定。

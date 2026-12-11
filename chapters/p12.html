@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生产案例拆解 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p12">
+          <div class="page-hero">
+            <h2><i data-lucide="flask-conical"></i> 生产案例拆解</h2>
+            <p class="sub">用三个典型场景把前面的知识串起来：需求 → 架构 → 评测 → 上线 → 复盘。</p>
+          </div>
+
+          <div class="card" id="p12-kb">
+            <div class="card-head"><span class="tag">RAG</span><h3>案例一：客服知识助手</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:110px">环节</th><th>做法</th></tr></thead>
+                <tbody>
+                  <tr><td><b>需求</b></td><td>基于内部文档回答售后问题，答不出时转人工</td></tr>
+                  <tr><td><b>架构</b></td><td>query 改写 → 向量检索 → rerank → 生成并附引用；无命中直接转人工</td></tr>
+                  <tr><td><b>评测</b></td><td>50 条真实工单做回归；命中率、引用正确率、误答率分别统计</td></tr>
+                  <tr><td><b>上线</b></td><td>先灰度 10% 流量，人工抽检每日 20 条</td></tr>
+                  <tr><td><b>复盘</b></td><td>误答集中在过期政策文档，增加文档版本字段与定期失效检查</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <a class="cross-link" href="p8.html">关联：记忆与检索 →</a>
+          </div>
+
+          <div class="card" id="p12-dev">
+            <div class="card-head"><span class="tag">工具</span><h3>案例二：研发助手</h3></div>
+            <p class="desc">目标是根据需求定位代码并生成补丁。架构采用单 Agent + 只读工具起步：搜索代码、读取文件、运行测试；提交写入操作单独授权。评测用固定仓库快照，检查补丁能否通过既有测试集。</p>
+            <div class="note warn"><span class="ni"><i data-lucide="triangle-alert"></i></span><span>写工具一旦开放自动执行，就必须有沙箱与回滚。案例中的团队先上了只读版本，两周无问题后才开放受限写入。</span></div>
+            <a class="cross-link" href="p9.html">关联：工具调用与编排 →</a>
+          </div>
+
+          <div class="card" id="p12-data">
+            <div class="card-head"><span class="tag">分析</span><h3>案例三：数据分析 Agent</h3></div>
+            <p class="desc">用户用自然语言问经营指标，Agent 拆解问题 → 生成 SQL → 执行 → 解释结果。关键约束：SQL 只能访问只读视图，执行前做语法与权限校验，超行数限制直接拒绝；结果必须附查询条件便于复现。</p>
+            <pre><code class="language-plaintext">问题 → 指标解析（口径表）→ SQL 生成 → 只读执行          # 主线：自然语言先变成口径明确的 SQL，再执行
+     → 结果校验（行数/空值）→ 自然语言解释 + 查询条件   # 收尾：校验结果、解释含义，并附上条件便于复现</code></pre>
+            <div class="code-cap">指标口径不统一是这类项目最大的坑；先建口径表，再让模型生成 SQL。</div>
+          </div>
+
+          <div class="card" id="p12-lessons">
+            <div class="card-head"><span class="tag">总结</span><h3>三个案例的共性经验</h3></div>
+            <div class="grid-4">
+              <div class="pillar"><div class="pi lv1"><i data-lucide="target"></i></div><b>START SMALL</b><h4>先窄后宽</h4><p>从单一场景、只读工具起步，跑通再扩。</p></div>
+              <div class="pillar"><div class="pi lv2"><i data-lucide="ruler"></i></div><b>MEASURE</b><h4>先量化后上线</h4><p>没有回归集就不要灰度，更不要全量。</p></div>
+              <div class="pillar"><div class="pi lv2"><i data-lucide="lock-keyhole"></i></div><b>BOUNDARY</b><h4>边界在代码里</h4><p>权限、金额、写操作不能交给模型自觉。</p></div>
+              <div class="pillar"><div class="pi lv3"><i data-lucide="repeat"></i></div><b>ITERATE</b><h4>反馈闭环</h4><p>线上失败案例定期回流成评测集。</p></div>
+            </div>
+            <div>
+              <a class="cross-link" href="p6.html">回到：职业发展 →</a>
+              <a class="cross-link" href="p10.html">回看：评测体系 →</a>
+            </div>
+            <p class="source-note">案例口径：为教学目的做的典型化归纳，非特定企业真实生产数据；数字与细节已抽象处理。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

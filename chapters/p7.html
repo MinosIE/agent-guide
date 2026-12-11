@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>提示词与上下文工程 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p7">
+          <div class="page-hero">
+            <h2><i data-lucide="pen-line"></i> 提示词与上下文工程</h2>
+            <p class="sub">写好系统提示，管理好有限的上下文窗口，是 Agent 稳定性第一道闸门。</p>
+          </div>
+
+          <div class="card" id="p7-prompt">
+            <div class="card-head"><span class="tag">结构</span><h3>系统提示三层结构</h3></div>
+            <p class="desc">系统提示不是越长越好。按<strong>身份 → 规则 → 接口</strong>分层写，模型更容易遵守，出问题时也更容易定位是哪一层失效。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">层</th><th>写什么</th><th>反例</th></tr></thead>
+                <tbody>
+                  <tr><td><b>身份</b></td><td>角色、目标、服务对象、语气</td><td>"你是一个万能助手"</td></tr>
+                  <tr><td><b>规则</b></td><td>必须/禁止行为、失败时怎么做、权限边界</td><td>只写"不要出错"这种不可执行要求</td></tr>
+                  <tr><td><b>接口</b></td><td>可用工具、输出格式、示例</td><td>工具说明与实际 schema 不一致</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <pre><code class="language-plaintext">SYSTEM = """你是客服知识助手。                              # 定义系统提示变量，三引号表示多行文本
+规则：                                                     # 下面是规则区，告诉模型必须遵守什么
+- 只依据提供的资料回答；资料不足时说"不确定"，不要编造。     # 防止幻觉：没有依据就承认不知道
+- 涉及退款金额时必须先调用 get_order 工具核实。             # 金额类问题必须查工具，不能凭记忆回答
+- 输出 JSON：{"answer": "...", "confidence": 0-1}          # 固定输出格式，程序才能解析
+工具：get_order(order_id), search_kb(query)"""             # 告诉模型有哪些工具可用；结尾三引号结束提示</code></pre>
+            <div class="code-cap">规则写成可判定的行为；输出格式用 schema 或 JSON 约束，便于程序解析。</div>
+            <a class="cross-link" href="glossary.html#g-tool">术语：Tool Calling →</a>
+          </div>
+
+          <div class="card" id="p7-window">
+            <div class="card-head"><span class="tag">约束</span><h3>上下文窗口预算</h3></div>
+            <p class="desc">把上下文当成<strong>有限内存</strong>来分配。先固定系统提示与工具定义，剩余空间再分给历史、检索片段与当前问题。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>区域</th><th>典型占比</th><th>裁剪策略</th></tr></thead>
+                <tbody>
+                  <tr><td>系统提示 + 工具 schema</td><td>10–20%</td><td>尽量固定，避免每轮变化</td></tr>
+                  <tr><td>检索片段</td><td>30–40%</td><td>按相关度排序，截断低分项</td></tr>
+                  <tr><td>对话历史</td><td>20–30%</td><td>旧轮次摘要化，保留最近若干轮原文</td></tr>
+                  <tr><td>当前问题 + 输出预留</td><td>15–20%</td><td>预留输出 token，防止被截断</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note warn"><span class="ni"><i data-lucide="triangle-alert"></i></span><span>占比是经验起点而非标准。用真实请求统计 <code>prompt_tokens</code> 分布后再调整，不要凭感觉预留。</span></div>
+            <p class="source-note">维护提示：模型上下文规格会变化，接入新模型时重新核对官方 token 限制与计价方式。</p>
+          </div>
+
+          <div class="card" id="p7-compress">
+            <div class="card-head"><span class="tag">策略</span><h3>压缩与摘要</h3></div>
+            <p class="desc">当历史超过阈值，把旧对话压成结构化摘要，只保留结论、未完成事项与关键实体；原始内容留在外部存储需要时再检索。</p>
+            <pre><code class="language-python">def build_messages(history, question, limit=12):  # 组装发给模型的消息列表
+    recent = history[-limit:]  # 取最近 limit 条对话原文，保留细节
+    older = history[:-limit]  # 更早的对话，准备压缩成摘要
+    summary = summarize(older) if older else ""  # 有旧对话就摘要，没有就用空字符串
+    system = SYSTEM + ("\n历史摘要：" + summary if summary else "")  # 把摘要拼进系统提示
+    return [{"role": "system", "content": system}] + recent + [  # 最终消息：系统提示 + 最近对话 + 当前问题
+        {"role": "user", "content": question}  # 当前问题放在最后，模型最重视它
+    ]  # 返回完整的 messages 列表</code></pre>
+            <div class="code-cap">摘要本身也会失真；关键决策与数字应结构化保存，不要只依赖自然语言摘要。</div>
+            <div>
+              <a class="cross-link" href="p8.html">下一步：记忆与检索 →</a>
+              <a class="cross-link" href="p11.html">延伸：成本控制 →</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

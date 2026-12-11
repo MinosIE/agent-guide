@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>职业发展 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p6">
+          <div class="page-hero">
+            <h2><i data-lucide="briefcase"></i> 职业发展</h2>
+            <p class="sub">
+              新兴且高速增长的岗位，已渗透金融、医疗、法律、电商、政务等行业。
+            </p>
+          </div>
+
+          <div class="card" id="p6-ladder">
+            <div class="card-head">
+              <span class="tag">Career</span>
+              <h3>三阶段职业阶梯</h3>
+            </div>
+            <div class="career" style="margin-top: 14px">
+              <div class="career-card">
+                <div class="lvl lv2">JUNIOR · 0–2 年</div>
+                <h4>初级 Agent 工程师</h4>
+                <div class="yrs">执行者</div>
+                <p>
+                  在指导下开发模块：编写工具、优化 RAG 检索、实现简单 Agent
+                  循环。
+                </p>
+                <div class="salary" style="color: var(--green)">
+                  20K – 35K / 月
+                </div>
+              </div>
+              <div class="career-card">
+                <div class="lvl lv1">SENIOR · 3–5 年</div>
+                <h4>资深 Agent 工程师</h4>
+                <div class="yrs">独立负责人</div>
+                <p>
+                  独立设计生产级系统，主导模块架构，攻克死循环、工具调用失败率等硬问题。
+                </p>
+                <div class="salary" style="color: var(--brand)">
+                  35K – 50K / 月
+                </div>
+              </div>
+              <div class="career-card">
+                <div class="lvl lv3">PRINCIPAL · 5 年+</div>
+                <h4>Agent 架构师 / 专家</h4>
+                <div class="yrs">平台主导者</div>
+                <p>
+                  主导企业级多智能体平台架构、技术选型与团队指导，预研具身智能等前沿方向。
+                </p>
+                <div class="salary" style="color: var(--amber)">
+                  100W – 200W / 年
+                </div>
+              </div>
+            </div>
+            <div class="note info">
+              <span class="ni">🧭</span
+              ><span
+                ><b>热门进阶方向：</b
+                >多智能体协作、长文本记忆、自主规划、轻量化部署、多模态智能体、具身智能、MCP
+                协议与工作流引擎。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p6-entry">
+            <div class="card-head">
+              <span class="tag">转型</span>
+              <h3>不同背景的切入点</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 200px">你的背景</th>
+                    <th>优势</th>
+                    <th>需要补齐</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>后端 / 全栈开发</b></td>
+                    <td>分布式、微服务、API 设计——转型最快的路径</td>
+                    <td>LLM 原理、Prompt 工程、RAG 等 AI 应用层知识</td>
+                  </tr>
+                  <tr>
+                    <td><b>前端工程师</b></td>
+                    <td>对话 UI、流式输出、状态管理、类型安全</td>
+                    <td>Agent 层（推理 / 规划 / 工具调用）与 RAG 工作流</td>
+                  </tr>
+                  <tr>
+                    <td><b>算法工程师</b></td>
+                    <td>模型理解深，微调与评估有优势</td>
+                    <td>工程化：部署、可观测、权限治理、系统设计</td>
+                  </tr>
+                  <tr>
+                    <td><b>应届生 / 转行</b></td>
+                    <td>无历史包袱，直接按最新路线学习</td>
+                    <td>基础层全部 + 一个完整端到端项目作品</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span
+                ><b>求职核心策略：</b>一个能证明"从 0 到 1 搭建生产级
+                Agent"的完整项目经验，往往比学历和论文更具竞争力。面试高频考点：RAG
+                链路设计、工具调用失败处理、幻觉治理、成本控制。</span
+              >
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
+            <p class="desc">相关术语：<a href="glossary.html#g-eval">Eval</a> · <a href="glossary.html#g-tracing">Tracing</a></p>
+            <div><a class="cross-link" href="p12.html">生产案例拆解 →</a> <a class="cross-link" href="p4.html">六个月学习路线 →</a></div>
+            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>
