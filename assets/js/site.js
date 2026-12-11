@@ -1,58 +1,62 @@
 (function () {
-  'use strict';
+  "use strict";
 
-  var base = window.SITE_BASE || '';
+  var base = window.SITE_BASE || "";
   var NAV = [
     {
-      group: '基础认知',
+      group: "基础认知",
       items: [
-        { id: 'p1', icon: 'target', label: '核心概念', num: '01' },
-        { id: 'p7', icon: 'pen-line', label: '提示词与上下文', num: '07' }
-      ]
+        { id: "p1", icon: "target", label: "核心概念", num: "01" },
+        { id: "p7", icon: "pen-line", label: "提示词与上下文", num: "07" },
+      ],
     },
     {
-      group: '开发实践',
+      group: "开发实践",
       items: [
-        { id: 'p2', icon: 'refresh-cw', label: '开发全流程', num: '02' },
-        { id: 'p3', icon: 'layers', label: '技术栈与选型', num: '03' },
-        { id: 'p8', icon: 'brain', label: '记忆与检索', num: '08' },
-        { id: 'p9', icon: 'wrench', label: '工具与多 Agent', num: '09' },
-        { id: 'p10', icon: 'chart-bar', label: '评测与可观测性', num: '10' },
-        { id: 'p11', icon: 'scale', label: '成本与安全', num: '11' },
-        { id: 'p5', icon: 'shield', label: '实战与避坑', num: '05' },
-        { id: 'p13', icon: 'stethoscope', label: '常见问题与排错', num: '13' }
-      ]
+        { id: "p2", icon: "refresh-cw", label: "开发全流程", num: "02" },
+        { id: "p3", icon: "layers", label: "技术栈与选型", num: "03" },
+        { id: "p8", icon: "brain", label: "记忆与检索", num: "08" },
+        { id: "p9", icon: "wrench", label: "工具与多 Agent", num: "09" },
+        { id: "p10", icon: "chart-bar", label: "评测与可观测性", num: "10" },
+        { id: "p11", icon: "scale", label: "成本与安全", num: "11" },
+        { id: "p5", icon: "shield", label: "实战与避坑", num: "05" },
+        { id: "p13", icon: "stethoscope", label: "常见问题与排错", num: "13" },
+      ],
     },
     {
-      group: '落地案例',
-      items: [{ id: 'p12', icon: 'flask-conical', label: '生产案例拆解', num: '12' }]
-    },
-    {
-      group: '成长路径',
+      group: "落地案例",
       items: [
-        { id: 'p4', icon: 'rocket', label: '六个月学习路线', num: '04' },
-        { id: 'p6', icon: 'briefcase', label: '职业发展', num: '06' }
-      ]
+        { id: "p12", icon: "flask-conical", label: "生产案例拆解", num: "12" },
+      ],
     },
     {
-      group: '附录',
-      items: [{ id: 'glossary', icon: 'book-open', label: '术语表', num: '附' }]
-    }
+      group: "成长路径",
+      items: [
+        { id: "p4", icon: "rocket", label: "六个月学习路线", num: "04" },
+        { id: "p6", icon: "briefcase", label: "职业发展", num: "06" },
+      ],
+    },
+    {
+      group: "附录",
+      items: [
+        { id: "glossary", icon: "book-open", label: "术语表", num: "附" },
+      ],
+    },
   ];
 
   function pathOf(id) {
-    if (id === 'p1') return base + 'index.html';
-    if (id === 'glossary') return base + 'chapters/glossary.html';
-    return base + 'chapters/' + id + '.html';
+    if (id === "p1") return base + "index.html";
+    if (id === "glossary") return base + "chapters/glossary.html";
+    return base + "chapters/" + id + ".html";
   }
 
   function currentId() {
-    var file = location.pathname.split('/').pop() || 'index.html';
-    if (!file || file === '') return 'p1';
+    var file = location.pathname.split("/").pop() || "index.html";
+    if (!file || file === "") return "p1";
     var m = file.match(/^(p\d+)\.html$/);
     if (m) return m[1];
-    if (file === 'glossary.html') return 'glossary';
-    return 'p1';
+    if (file === "glossary.html") return "glossary";
+    return "p1";
   }
 
   function paintIcons() {
@@ -64,13 +68,13 @@
     var html =
       '<div class="logo">' +
       '<div class="logo-mark"><i data-lucide="bot"></i></div>' +
-      '<div><h1>Agent 指南</h1><p>从入门到精通 · 2026</p></div>' +
+      "<div><h1>Agent 开发指南</h1><p>从入门到精通 · 2026</p></div>" +
       '</div><nav id="nav">';
 
     NAV.forEach(function (section) {
-      html += '<div class="nav-label">' + section.group + '</div>';
+      html += '<div class="nav-label">' + section.group + "</div>";
       section.items.forEach(function (item) {
-        var cls = 'nav-item' + (item.id === active ? ' active' : '');
+        var cls = "nav-item" + (item.id === active ? " active" : "");
         html +=
           '<a class="' +
           cls +
@@ -83,19 +87,19 @@
           item.label +
           '<span class="num">' +
           item.num +
-          '</span></a>';
+          "</span></a>";
       });
     });
-    html += '</nav>';
+    html += "</nav>";
     html +=
       '<div class="side-actions">' +
       '<button class="side-btn" id="search-btn" type="button"><i data-lucide="search"></i> 搜索全站 <span class="hint">/</span></button>' +
       '<button class="side-btn" id="theme-btn" type="button"><i data-lucide="moon-star"></i> 切换深色 <span class="hint">T</span></button>' +
-      '</div>';
+      "</div>";
     html +=
       '<div class="sidebar-footer">数据来源：行业实践与公开资料<br />更新于 2026.12</div>';
 
-    document.getElementById('sidebar-root').innerHTML = html;
+    document.getElementById("sidebar-root").innerHTML = html;
     paintIcons();
   }
 
@@ -105,51 +109,54 @@
       '<div class="search-box">' +
       '<div class="search-head"><i data-lucide="search"></i><input id="search-input" type="search" placeholder="搜索章节、概念或关键词…" autocomplete="off" /></div>' +
       '<div class="search-results" id="search-results"></div>' +
-      '</div></div>';
-    document.getElementById('search-root').innerHTML = html;
+      "</div></div>";
+    document.getElementById("search-root").innerHTML = html;
     paintIcons();
   }
 
   function bindTheme() {
-    var btn = document.getElementById('theme-btn');
+    var btn = document.getElementById("theme-btn");
     function syncLabel() {
-      var dark = document.documentElement.dataset.theme === 'dark';
+      var dark = document.documentElement.dataset.theme === "dark";
       btn.innerHTML =
         '<i data-lucide="' +
-        (dark ? 'sun' : 'moon-star') +
+        (dark ? "sun" : "moon-star") +
         '"></i> ' +
-        (dark ? '切换浅色 ' : '切换深色 ') +
+        (dark ? "切换浅色 " : "切换深色 ") +
         '<span class="hint">T</span>';
       paintIcons();
     }
     syncLabel();
-    btn.addEventListener('click', function () {
-      var dark = document.documentElement.dataset.theme === 'dark';
+    btn.addEventListener("click", function () {
+      var dark = document.documentElement.dataset.theme === "dark";
       if (dark) delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = 'dark';
+      else document.documentElement.dataset.theme = "dark";
       try {
-        localStorage.setItem('agent-theme', dark ? 'light' : 'dark');
+        localStorage.setItem("agent-theme", dark ? "light" : "dark");
       } catch (e) {}
       syncLabel();
     });
   }
 
   function bindSearch() {
-    var overlay = document.getElementById('overlay');
-    var input = document.getElementById('search-input');
-    var results = document.getElementById('search-results');
+    var overlay = document.getElementById("overlay");
+    var input = document.getElementById("search-input");
+    var results = document.getElementById("search-results");
     var index = window.SEARCH_INDEX || [];
 
     function show(query) {
-      var q = (query || '').trim().toLowerCase();
+      var q = (query || "").trim().toLowerCase();
       var list = index.filter(function (item) {
         if (!q) return true;
-        return (item.title + ' ' + item.summary + ' ' + item.keywords)
-          .toLowerCase()
-          .indexOf(q) !== -1;
+        return (
+          (item.title + " " + item.summary + " " + item.keywords)
+            .toLowerCase()
+            .indexOf(q) !== -1
+        );
       });
       if (!list.length) {
-        results.innerHTML = '<div class="search-empty">没有匹配结果，换个关键词试试</div>';
+        results.innerHTML =
+          '<div class="search-empty">没有匹配结果，换个关键词试试</div>';
         return;
       }
       results.innerHTML = list
@@ -161,37 +168,40 @@
             item.icon +
             '"></i> ' +
             item.title +
-            '</b><small>' +
+            "</b><small>" +
             item.summary +
-            '</small></a>'
+            "</small></a>"
           );
         })
-        .join('');
+        .join("");
       paintIcons();
     }
 
     function open() {
-      overlay.classList.add('open');
-      input.value = '';
-      show('');
+      overlay.classList.add("open");
+      input.value = "";
+      show("");
       input.focus();
     }
     function close() {
-      overlay.classList.remove('open');
+      overlay.classList.remove("open");
     }
 
-    document.getElementById('search-btn').addEventListener('click', open);
-    input.addEventListener('input', function () {
+    document.getElementById("search-btn").addEventListener("click", open);
+    input.addEventListener("input", function () {
       show(input.value);
     });
-    overlay.addEventListener('click', function (e) {
+    overlay.addEventListener("click", function (e) {
       if (e.target === overlay) close();
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') close();
-      var typing = document.activeElement === input || document.activeElement.tagName === 'TEXTAREA';
-      if (!typing && (e.key === 't' || e.key === 'T')) document.getElementById('theme-btn').click();
-      if (e.key === '/' && document.activeElement !== input) {
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+      var typing =
+        document.activeElement === input ||
+        document.activeElement.tagName === "TEXTAREA";
+      if (!typing && (e.key === "t" || e.key === "T"))
+        document.getElementById("theme-btn").click();
+      if (e.key === "/" && document.activeElement !== input) {
         e.preventDefault();
         open();
       }
