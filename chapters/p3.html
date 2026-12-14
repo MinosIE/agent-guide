@@ -135,6 +135,50 @@
             </div>
           </div>
 
+          <div class="card" id="p3-scenario">
+            <div class="card-head">
+              <span class="tag">场景</span>
+              <h3>每项技术负责什么场景</h3>
+            </div>
+            <p class="desc">
+              上一节按<strong>学习难度</strong>分类，这一节按<strong>系统里的位置</strong>重新看一遍：同样一项技术，落到生产架构里到底解决什么问题。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:130px">技术</th>
+                    <th style="width:110px">所在层</th>
+                    <th>负责的场景</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><b>Python / FastAPI</b></td><td>服务层</td><td>把能力包成 HTTP 接口，处理请求、校验参数、编排调用</td></tr>
+                  <tr><td><b>LLM 原理与 API</b></td><td>模型层</td><td>理解意图、生成回答；决定什么时候必须交给检索或工具</td></tr>
+                  <tr><td><b>Prompt 工程</b></td><td>编排层</td><td>约束输出格式、注入上下文与角色边界，让模型按契约回答</td></tr>
+                  <tr><td><b>MySQL / Redis</b></td><td>数据层</td><td>MySQL 存订单等业务数据；Redis 存会话状态与缓存，重启不丢</td></tr>
+                  <tr><td><b>PostgreSQL + pgvector</b></td><td>数据层</td><td>一个库同时存业务数据与向量：事务一致、可 SQL 过滤；中小规模不必单独上向量库，超大规模再拆</td></tr>
+                  <tr><td><b>Supabase</b></td><td>数据 + 接入</td><td>基于 PostgreSQL 的一站式后端：Auth、存储、数据库与 Edge Functions；快速原型省去自建后台，深度定制受限</td></tr>
+                  <tr><td><b>RAG 检索增强</b></td><td>检索层</td><td>回答私有知识问题：解析 → 分块 → 向量化 → 检索 → 重排 → 生成</td></tr>
+                  <tr><td><b>向量数据库</b></td><td>数据层</td><td>存文档向量，做相似度检索；文档量大时才需要，已有 PG 可先用 pgvector，小库可内存暴力匹配</td></tr>
+                  <tr><td><b>Function Calling / MCP</b></td><td>工具层</td><td>查订单、调业务 API；参数校验在代码侧，模型只决定调用意图</td></tr>
+                  <tr><td><b>状态机 / ReAct</b></td><td>编排层</td><td>决定下一步追问、执行还是结束；状态由程序持有，不靠提示词记忆</td></tr>
+                  <tr><td><b>Agent 框架</b></td><td>编排层</td><td>把检索、工具、状态串成流程；简单流程可不用（见 p15 的标准库实现）</td></tr>
+                  <tr><td><b>Docker / K8s</b></td><td>部署层</td><td>环境一致性与弹性扩缩；保证同版本可复现、出事能回滚</td></tr>
+                  <tr><td><b>vLLM / Ollama</b></td><td>模型层</td><td>自托管推理、降成本与控制延迟；调云端 API 时不是必需</td></tr>
+                  <tr><td><b>LangSmith / Langfuse</b></td><td>可观测层</td><td>全链路追踪，记录每步输入、耗时、token 与错误码，出问题可回放</td></tr>
+                  <tr><td><b>评估体系</b></td><td>发布层</td><td>回归集与 LLM-as-a-Judge，发布前用程序判定能不能发</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info">
+              <span class="ni"><i data-lucide="info"></i></span
+              ><span
+                ><b>怎么读这张表：</b>左侧是你要学的技术，中间是它在架构里的位置，右侧是它解决的问题。选型时先有场景，再挑技术，不要反过来。</span
+              >
+            </div>
+          </div>
+
           <div class="card" id="p3-framework">
             <div class="card-head">
               <span class="tag">选型</span>
@@ -212,6 +256,144 @@
                 AutoGen / CrewAI / LangGraph　② 想靠现成模块快速拼原型？→
                 LangChain / LlamaIndex　③ 瓶颈在数据怎么进模型？→
                 LlamaIndex。都不是，再考虑平台型或自研。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p3-arch">
+            <div class="card-head">
+              <span class="tag">架构</span>
+              <h3>服务如何拆分、层间如何交互</h3>
+            </div>
+            <p class="desc">
+              一个生产 Agent 系统通常纵向分五层：<strong>UI 层只管展示，服务层只管编排，能力层只管执行，数据层只管存取</strong>，可观测横切所有层。每层只和相邻层说话，出事才能定位到某一层。
+            </p>
+            <div class="arch-map">
+              <div class="arch-layer">
+                <div class="arch-name">① UI 层</div>
+                <div class="arch-desc">用户对话、坐席台、管理后台；只收集输入与展示结果，不写业务规则</div>
+                <div class="arch-tech">Web / App · React / Vue</div>
+              </div>
+              <div class="arch-flow"><b>↓</b>HTTPS / JSON，流式用 SSE</div>
+              <div class="arch-layer l-gateway">
+                <div class="arch-name">② 接入层</div>
+                <div class="arch-desc">鉴权、限流、会话定位、统一响应；脏数据在这一层拦住</div>
+                <div class="arch-tech">FastAPI / Nginx · BFF · Supabase Auth</div>
+              </div>
+              <div class="arch-flow"><b>↓</b>内部 HTTP 或函数调用，传标准契约</div>
+              <div class="arch-layer l-runtime">
+                <div class="arch-name">③ 编排层</div>
+                <div class="arch-desc">意图分流、状态推进、调用检索或工具、失败降级；Agent 的核心</div>
+                <div class="arch-tech">LangGraph / 自研状态机 · Prompt</div>
+              </div>
+              <div class="arch-flow"><b>↓</b>结构化请求（工具名 + 参数 / 查询文本）</div>
+              <div class="arch-layer l-capability">
+                <div class="arch-name">④ 能力层</div>
+                <div class="arch-desc">LLM 生成、RAG 检索、工具执行；彼此独立，可单独扩缩与替换</div>
+                <div class="arch-tech">LLM SDK · 检索器 · 工具服务</div>
+              </div>
+              <div class="arch-flow"><b>↓</b>查询 / 写入，权限在代码侧校验</div>
+              <div class="arch-layer l-data">
+                <div class="arch-name">⑤ 数据层</div>
+                <div class="arch-desc">业务数据、会话状态、文档与向量；检索层每次重新读取，改动即时生效</div>
+                <div class="arch-tech">PostgreSQL+pgvector · MySQL · Redis · 向量库</div>
+              </div>
+              <div class="arch-cross"><b>可观测层（横切）：</b>trace_id 串起每层 span，记录耗时、token、来源版本与错误码；出问题按 trace 回放，不侵入业务逻辑。</div>
+            </div>
+            <svg class="arch-svg" viewBox="0 0 900 470" role="img" aria-label="Agent 服务架构图：三端 UI 经接入层到编排层，编排层调用 LLM、检索、工具三类能力，再访问数据层，可观测层横切所有调用">
+              <defs>
+                <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="var(--ink-3)" />
+                </marker>
+                <marker id="ar-main" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="var(--brand)" />
+                </marker>
+              </defs>
+              <text class="layer-label" x="12" y="20">前端 · UI</text>
+              <rect class="node" x="40" y="28" width="150" height="46" rx="9" />
+              <text class="node-title" x="115" y="48" text-anchor="middle">用户对话</text>
+              <text class="node-sub" x="115" y="64" text-anchor="middle">Web / App</text>
+              <rect class="node" x="245" y="28" width="150" height="46" rx="9" />
+              <text class="node-title" x="320" y="48" text-anchor="middle">客服坐席台</text>
+              <text class="node-sub" x="320" y="64" text-anchor="middle">trace / 接管</text>
+              <rect class="node" x="450" y="28" width="150" height="46" rx="9" />
+              <text class="node-title" x="525" y="48" text-anchor="middle">运营后台</text>
+              <text class="node-sub" x="525" y="64" text-anchor="middle">文档发布</text>
+              <text class="layer-label" x="12" y="112">接入层</text>
+              <rect class="node" x="180" y="120" width="380" height="46" rx="9" />
+              <text class="node-title" x="370" y="140" text-anchor="middle">API 网关 / BFF</text>
+              <text class="node-sub" x="370" y="156" text-anchor="middle">鉴权 · 限流 · 会话定位 · 统一响应</text>
+              <text class="layer-label" x="12" y="204">编排层</text>
+              <rect class="node core" x="180" y="212" width="380" height="56" rx="9" />
+              <text class="node-title" x="370" y="236" text-anchor="middle">Agent 编排服务</text>
+              <text class="node-sub" x="370" y="254" text-anchor="middle">意图分流 · 状态机 · 调用与降级</text>
+              <text class="layer-label" x="12" y="304">能力层</text>
+              <rect class="node" x="40" y="312" width="180" height="56" rx="9" />
+              <text class="node-title" x="130" y="336" text-anchor="middle">LLM 服务</text>
+              <text class="node-sub" x="130" y="354" text-anchor="middle">生成 / 结构化输出</text>
+              <rect class="node" x="280" y="312" width="180" height="56" rx="9" />
+              <text class="node-title" x="370" y="336" text-anchor="middle">RAG 检索</text>
+              <text class="node-sub" x="370" y="354" text-anchor="middle">分块 / 召回 / 重排</text>
+              <rect class="node" x="520" y="312" width="180" height="56" rx="9" />
+              <text class="node-title" x="610" y="336" text-anchor="middle">工具执行</text>
+              <text class="node-sub" x="610" y="354" text-anchor="middle">权限 / 重试 / 状态</text>
+              <text class="layer-label" x="12" y="404">数据层</text>
+              <rect class="node" x="40" y="412" width="150" height="44" rx="9" />
+              <text class="node-title" x="115" y="439" text-anchor="middle">业务库 PG / MySQL</text>
+              <rect class="node" x="245" y="412" width="150" height="44" rx="9" />
+              <text class="node-title" x="320" y="439" text-anchor="middle">缓存 Redis</text>
+              <rect class="node" x="450" y="412" width="150" height="44" rx="9" />
+              <text class="node-title" x="525" y="439" text-anchor="middle">向量库</text>
+              <rect class="node" x="655" y="412" width="150" height="44" rx="9" />
+              <text class="node-title" x="730" y="439" text-anchor="middle">文档库</text>
+              <path class="edge" d="M115,74 L300,120" marker-end="url(#ar)" />
+              <path class="edge" d="M320,74 L370,120" marker-end="url(#ar)" />
+              <path class="edge" d="M525,74 L450,120" marker-end="url(#ar)" />
+              <text class="edge-label" x="150" y="100">HTTPS / SSE</text>
+              <path class="edge-main" d="M370,166 L370,212" marker-end="url(#ar-main)" />
+              <text class="edge-label" x="382" y="192">内部 RPC · 标准契约</text>
+              <path class="edge" d="M300,268 L130,312" marker-end="url(#ar)" />
+              <path class="edge" d="M370,268 L370,312" marker-end="url(#ar)" />
+              <path class="edge" d="M440,268 L610,312" marker-end="url(#ar)" />
+              <text class="edge-label" x="150" y="292">函数调用 / 结构化请求</text>
+              <path class="edge-dash" d="M130,368 L115,412" marker-end="url(#ar)" />
+              <path class="edge-dash" d="M370,368 L320,412" marker-end="url(#ar)" />
+              <path class="edge-dash" d="M370,368 L525,412" marker-end="url(#ar)" />
+              <path class="edge-dash" d="M610,368 L730,412" marker-end="url(#ar)" />
+              <rect class="band" x="770" y="28" width="118" height="428" rx="9" />
+              <text class="layer-label" x="829" y="52" text-anchor="middle">可观测</text>
+              <text class="node-sub" x="829" y="78" text-anchor="middle">trace</text>
+              <text class="node-sub" x="829" y="98" text-anchor="middle">耗时</text>
+              <text class="node-sub" x="829" y="118" text-anchor="middle">token</text>
+              <text class="node-sub" x="829" y="138" text-anchor="middle">错误码</text>
+              <text class="node-sub" x="829" y="158" text-anchor="middle">来源版本</text>
+              <path class="edge-dash" d="M560,240 L770,240" />
+              <path class="edge-dash" d="M700,340 L770,340" />
+              <path class="edge-dash" d="M560,434 L770,434" />
+            </svg>
+            <p class="source-note">实线是主调用链，虚线是数据访问与观测上报；可观测层不参与业务决策，只记录每一步。</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:150px">谁 → 谁</th>
+                    <th style="width:160px">交互方式</th>
+                    <th>传什么 / 注意什么</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>UI → 接入层</td><td>HTTPS / JSON，流式 SSE</td><td>问题 + 会话 id；身份由服务端校验，不可信前端</td></tr>
+                  <tr><td>接入 → 编排层</td><td>进程内调用 / 内部 RPC</td><td>标准请求契约；字段统一，调用方不因分支不同而崩</td></tr>
+                  <tr><td>编排 → 能力层</td><td>函数调用 / RPC</td><td>工具名与参数、检索文本；只读工具可重试，写操作不能盲目重来</td></tr>
+                  <tr><td>能力 → 数据层</td><td>数据库驱动 / HTTP API</td><td>查询与写入；权限在代码侧判定，不交给模型</td></tr>
+                  <tr><td>各层 → 可观测</td><td>异步上报 span</td><td>trace_id、耗时、错误码；旁路上报，不阻塞主链路</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span
+                ><b>拆层的收益：</b>换前端不影响编排，换向量库不影响 UI，检索出问题不用翻全部代码。代价是多一层契约与调用开销——所以简单场景不必硬拆，<a href="p15.html">p15 的实操案例</a>就是一个单进程最小实现。</span
               >
             </div>
           </div>
