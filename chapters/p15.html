@@ -32,6 +32,27 @@ python3 app/main.py          # 打开 http://localhost:8000</code></pre>
             </p>
           </div>
 
+          <div class="card" id="p15-preread">
+            <div class="card-head"><span class="tag">先读这里</span><h3>看这一页前，先补五个背景</h3></div>
+            <p class="desc">这页用几个词贯穿始终。先花一分钟扫一眼，后面就不会被术语卡住。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:110px">术语</th><th>一句话理解</th><th style="width:90px">先看哪版</th></tr></thead>
+                <tbody>
+                  <tr><td><b>契约</b></td><td>所有分支返回同一个结构，调用方不用猜字段</td><td>v1</td></tr>
+                  <tr><td><b>阈值</b></td><td>检索分数太低就当没查到，不让模型拿噪声硬答</td><td>v2</td></tr>
+                  <tr><td><b>状态机</b></td><td>下一步做什么由程序决定，不靠模型「记住」</td><td>v3</td></tr>
+                  <tr><td><b>trace / span</b></td><td>一次请求每一步的记录，出问题能回放</td><td>v4</td></tr>
+                  <tr><td><b>拒答</b></td><td>没资料就说不知道，比编造答案更负责</td><td>v2</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">
+              <b>代码怎么读：</b>先跳到 v5 看 <code>dispatch()</code> 的全貌，再回 v1–v4 看每一层怎么实现。<br />
+              <b>前置章节：</b><a href="p12.html">生产案例拆解</a> → <a href="p8.html">记忆与检索</a> → <a href="p9.html">工具与多 Agent</a>；更多词见 <a href="glossary.html">术语表</a>。
+            </p>
+          </div>
+
           <div class="card" id="p15-scenario">
             <div class="card-head"><span class="tag">场景</span><h3>需求与约束</h3></div>
             <p class="desc">
@@ -108,6 +129,7 @@ python3 app/main.py          # 打开 http://localhost:8000</code></pre>
             <p class="desc">
               工程化第一步不是写功能，而是固定输入输出。所有分支返回同一个 <code>Reply</code> 结构，状态码由程序判定，文案才能随意改而不破坏调用方。
             </p>
+            <div class="why-note"><b>不做会怎样：</b>有的分支返回字符串、有的返回字典，调用方一判断就崩，后面所有优化都做不下去。</div>
             <pre><code class="language-python">from dataclasses import dataclass  # 用数据类固定返回结构，避免分支字段不一致
 
 @dataclass  # 装饰器：自动生成初始化方法
@@ -139,6 +161,7 @@ def answer(question):  # 第一版入口：先验证契约，不接模型
             <p class="desc">
               检索不是「取前 k 条」就完事。要设阈值过滤低分项、给每条文档带版本，并把「没资料」做成一等公民，否则模型会拿噪声硬凑答案。
             </p>
+            <div class="why-note"><b>不做会怎样：</b>检索到不相干内容也塞给模型，它会把噪声当事实编答案——比「没查到」更危险。</div>
             <pre><code class="language-python">DOCS = [  # 模拟文档库：真实项目来自 CMS 或对象存储
     {"id": "policy-v3", "text": "7 天内可无理由退款", "version": "2026-01"},  # 每条带来源与版本
     {"id": "ship-v1", "text": "同城次日达", "version": "2026-03"},  # 版本用于过期检查
@@ -174,6 +197,7 @@ def answer(query):  # 第二版入口：先检索，再决定能不能回答
             <p class="desc">
               工具调用最怕三件事：越权、重复执行、无限循环。权限在代码里校验，重试只给只读操作，状态机决定下一步该追问还是结束。
             </p>
+            <div class="why-note"><b>不做会怎样：</b>权限交给模型判断就不可审计；没有状态机，工具会被重复执行或陷入无限追问。</div>
             <pre><code class="language-python">ORDERS = {"A100": {"status": "refunded", "owner": "u1"}}  # 模拟订单库，真实项目换成业务 API
 
 def check_permission(user, order):  # 权限判断只在代码里做
@@ -211,6 +235,7 @@ def agent(question, state):  # 状态机入口：返回回复与下一步状态
             <p class="desc">
               前三层决定功能能不能跑，这一层决定敢不敢发。回归集来自真实失败案例，Tracing 记录每步输入/耗时/来源，发布准入用程序判定而不是会议讨论。
             </p>
+            <div class="why-note"><b>不做会怎样：</b>改一句提示词只能靠肉眼验收，线上出问题回放不了，发布靠会议拍板而不是程序判定。</div>
             <pre><code class="language-python">CASES = [  # 回归集：真实线上失败案例优先入库
     {"q": "退款政策", "code": "OK", "kw": "7 天"},  # 正常路径
     {"q": "", "code": "E_EMPTY", "kw": ""},  # 边界路径
@@ -239,6 +264,7 @@ def run_eval(answer_fn):  # 评测入口：返回是否允许发布
             <p class="desc">
               前四版是分层片段，这一版补上把它们串起来的总入口：<code>dispatch()</code> 按「校验 → 分流 → 检索或工具 → 响应组装 → trace 落盘」走完整链路，转人工作为一等分支。三端调用同一个入口，只是权限与可见字段不同。
             </p>
+            <div class="why-note"><b>不做会怎样：</b>前四层各自能跑却没人串——用户、坐席、管理员各看各的，改了知识用户不知道，这就算不上闭环。</div>
             <pre><code class="language-python">from dataclasses import dataclass  # 数据类：固定契约
 import time, uuid  # 标准库：计时与生成 trace_id
 
@@ -370,6 +396,18 @@ class Handler(BaseHTTPRequestHandler):  # 标准库 HTTP 服务，不装框架
                   <div class="demo-docs" id="demo-docs"></div>
                 </div>
               </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>演示里你看到的</th><th>项目里对应的实现</th></tr></thead>
+                <tbody>
+                  <tr><td>点「退款政策」得到带来源答案</td><td><code>POST /chat</code> → <code>app/service.py</code> 的 <code>dispatch()</code></td></tr>
+                  <tr><td>坐席端看到逐步 trace</td><td><code>GET /traces</code> → <code>app/tracing.py</code></td></tr>
+                  <tr><td>坐席点「人工接管」</td><td><code>POST /escalate</code> → 状态置 <code>escalated</code></td></tr>
+                  <tr><td>管理员下线文档</td><td><code>PUT /docs</code> → <code>docs/</code> 下 .md 改名 .off</td></tr>
+                  <tr><td>再问同一句变成拒答</td><td>检索层重读 <code>docs/</code>，低分命中被过滤</td></tr>
+                </tbody>
+              </table>
             </div>
             <p class="source-note">演示用规则桩模拟意图分流与检索打分，真实项目换成分类器与向量库；流程结构不变。</p>
           </div>

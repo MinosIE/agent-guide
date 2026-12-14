@@ -1369,4 +1369,14 @@ pre code.hljs {
   white-space: nowrap;
 }
 #demo-status { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+.why-note {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--brand);
+  background: var(--brand-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.why-note b { color: var(--brand); }
 
