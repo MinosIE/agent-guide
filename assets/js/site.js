@@ -15,11 +15,11 @@
       items: [
         { id: "p2", icon: "refresh-cw", label: "开发全流程", num: "02" },
         { id: "p3", icon: "layers", label: "技术栈与选型", num: "03" },
+        { id: "p5", icon: "shield", label: "实战与避坑", num: "05" },
         { id: "p8", icon: "brain", label: "记忆与检索", num: "08" },
         { id: "p9", icon: "wrench", label: "工具与多 Agent", num: "09" },
         { id: "p10", icon: "chart-bar", label: "评测与可观测性", num: "10" },
         { id: "p11", icon: "scale", label: "成本与安全", num: "11" },
-        { id: "p5", icon: "shield", label: "实战与避坑", num: "05" },
         { id: "p13", icon: "stethoscope", label: "常见问题与排错", num: "13" },
       ],
     },
@@ -30,16 +30,11 @@
       ],
     },
     {
-      group: "实操案例",
-      items: [
-        { id: "p15", icon: "hammer", label: "实操案例：客服助手", num: "15" },
-      ],
-    },
-    {
-      group: "成长路径",
+      group: "学习路径",
       items: [
         { id: "p4", icon: "rocket", label: "六个月学习路线", num: "04" },
         { id: "p14", icon: "graduation-cap", label: "学习资料指南", num: "14" },
+        { id: "p15", icon: "hammer", label: "实操案例：客服助手", num: "15" },
         { id: "p6", icon: "briefcase", label: "职业发展", num: "06" },
       ],
     },
