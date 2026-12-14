@@ -1,6 +1,7 @@
 """HTTP 入口：Python 标准库实现，零第三方依赖，三端共用 dispatch。"""
 import json  # 解析请求与返回响应
-import os  # 拼接路径
+import os  # 拼接与校验路径
+import re  # 校验文档 id
 import sys  # 调整模块搜索路径
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # 标准库 HTTP 服务
 from urllib.parse import urlparse, parse_qs  # 解析路径与查询串
@@ -43,10 +44,18 @@ class Handler(BaseHTTPRequestHandler):  # 请求处理器
         self.end_headers()  # 头结束
         self.wfile.write(payload)  # 写响应体
 
+    def _body(self):  # 解析请求体：非法 JSON 返回 400
+        length = int(self.headers.get("Content-Length", 0))  # 请求体长度
+        try:
+            return json.loads(self.rfile.read(length) or b"{}")  # 解析请求体
+        except (ValueError, UnicodeDecodeError):
+            self._json({"error": "bad request"}, 400)  # 结构化错误
+            return None  # 调用方据此停止处理
+
     def do_POST(self):  # 处理 POST 请求
         path = urlparse(self.path).path  # 取路径
-        length = int(self.headers.get("Content-Length", 0))  # 请求体长度
-        body = json.loads(self.rfile.read(length)) if length else {}  # 解析请求体
+        body = self._body()  # 解析请求体
+        if body is None: return  # 解析失败已返回 400
         if path == "/chat":  # 对话接口
             self._json(handle_chat(body))  # 返回结果
         elif path == "/escalate":  # 坐席人工接管
@@ -61,17 +70,29 @@ class Handler(BaseHTTPRequestHandler):  # 请求处理器
 
     def do_GET(self):  # 处理 GET 请求
         parsed = urlparse(self.path)  # 解析 URL
-        if parsed.path == "/docs":  # 管理端：列出文档与下线状态
-            offline = [f[:-4] for f in os.listdir(DOCS_DIR) if f.endswith(".off")]  # 下线文档 id
-            self._json({"docs": retrieval.load_docs(), "offline": offline})  # 返回列表
+        if parsed.path == "/docs":  # 管理端：列出在线与下线文档
+            offline = [f[:-len(".md.off")] for f in os.listdir(DOCS_DIR) if f.endswith(".md.off")]
+            docs = retrieval.load_docs()  # 在线文档
+            for doc_id in offline:  # 合并仅剩 .off 标记的文档
+                if any(d["id"] == doc_id for d in docs): continue
+                off_file = os.path.join(DOCS_DIR, doc_id + ".md.off")  # 下线文档路径
+                version, text = "unknown", ""  # 默认值
+                with open(off_file, encoding="utf-8") as f:  # 读取下线文档
+                    for line in f.read().splitlines():  # 逐行解析
+                        if line.startswith("# version:"): version = line.split(":", 1)[1].strip()
+                        elif line.strip() and not line.startswith("#"): text += (" " if text else "") + line.strip()
+                docs.append({"id": doc_id, "text": text, "version": version})  # 加入列表
+            docs.sort(key=lambda d: d["id"])  # 稳定顺序
+            self._json({"docs": docs, "offline": offline})  # 返回列表
             return  # 结束
         if parsed.path == "/traces":  # 查追踪
             sid = parse_qs(parsed.query).get("session_id", [""])[0]  # 会话 id
             self._json(Tracer.load(sid, TRACE_SINK))  # 返回 span
             return  # 结束
         name = "index.html" if parsed.path == "/" else parsed.path.lstrip("/")  # 默认首页
-        file = os.path.join(WEB_DIR, name)  # 文件路径
-        if not os.path.isfile(file):  # 文件不存在
+        file = os.path.realpath(os.path.join(WEB_DIR, name))  # 解析真实路径
+        root = os.path.realpath(WEB_DIR) + os.sep  # 站点根目录
+        if not file.startswith(root) or not os.path.isfile(file):  # 防路径穿越并检查文件
             self._json({"error": "not found"}, 404)  # 404
             return  # 结束
         with open(file, "rb") as f:  # 读取文件
@@ -87,13 +108,19 @@ class Handler(BaseHTTPRequestHandler):  # 请求处理器
         if urlparse(self.path).path != "/docs":  # 不是文档接口
             self._json({"error": "not found"}, 404)  # 404
             return  # 结束
-        length = int(self.headers.get("Content-Length", 0))  # 请求体长度
-        body = json.loads(self.rfile.read(length) or b"{}")  # 解析请求体
+        body = self._body()  # 解析请求体
+        if body is None: return  # 解析失败已返回 400
         doc_id = body.get("id", "")  # 文档 id
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", doc_id):  # 仅允许安全字符
+            self._json({"error": "bad doc id"}, 400)  # 拒绝越权路径
+            return  # 结束
         version = body.get("version", "")  # 版本
         text = body.get("text", "")  # 正文
         online = body.get("online", True)  # 是否发布
         fpath = os.path.join(DOCS_DIR, doc_id + ".md")  # 文档路径
+        if not os.path.realpath(fpath).startswith(os.path.realpath(DOCS_DIR) + os.sep):  # 防路径穿越
+            self._json({"error": "bad doc id"}, 400)  # 拒绝越权路径
+            return  # 结束
         off_path = fpath + ".off"  # 下线标记
         if online:  # 发布
             with open(fpath, "w", encoding="utf-8") as f:  # 写入

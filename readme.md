@@ -3,7 +3,7 @@
 > 面向零基础到进阶开发者的 Agent 开发知识站。当前为**多文件静态站**：原生 HTML / CSS / JavaScript，无框架、无依赖、无构建步骤，可直接用 GitHub Pages 托管。
 
 - 目标读者：想系统入门 AI Agent 的开发者，以及准备转向 Agent 方向的后端 / 前端工程师。
-- 内容主线：概念 → 流程 → 选型 → 上下文 → 记忆 → 工具 → 评测 → 治理 → 案例 → 成长，另附排错手册、资料指南与工程化实操案例，共 15 章 + 术语表。
+- 内容主线：代码入门 → 概念 → 流程 → 选型 → 上下文 → 记忆 → 工具 → 评测 → 治理 → 案例 → 成长，另附排错手册、资料指南与工程化实操案例，共 15 章 + 代码与环境快速入门 + 术语表。
 - 数据来源与时间：站点侧边栏标注「行业实践与公开资料 · 更新于 2026.12」；示意数字已在正文标注口径，见「核心概念」章的数据说明。
 
 ## 快速开始
@@ -30,17 +30,20 @@ agent-guide/
 ├── favicon.ico             # 浏览器标签图标（16–256 多尺寸）
 ├── favicon.png             # 256×256 图标（Apple Touch）
 ├── chapters/
+│   ├── quickstart.html     # 代码与环境快速入门（Python/Shell/JSON/HTTP/前端）
 │   ├── p2.html … p15.html  # 第 2–15 章独立页面
 │   └── glossary.html       # 术语表
 ├── assets/
 │   ├── css/style.css       # 全站样式（含暗色令牌、Lucide 尺寸、高亮配色）
 │   ├── js/
-│   │   ├── site.js         # 导航渲染、主题切换、搜索交互、图标/高亮初始化
-│   │   └── search-index.js # 站内搜索索引
+│   │   ├── site.js         # 导航渲染、主题切换、搜索交互、图标/高亮初始化、快速入门引导
+│   │   ├── search-index.js # 站内搜索索引
+│   │   └── p15-demo.js     # p15 三端闭环浏览器内演示
 │   ├── vendor/
 │   │   ├── highlight.min.js # 本地 highlight.js（代码高亮）
 │   │   └── lucide.min.js    # 本地 Lucide（SVG 图标库）
 │   └── favicon-source.png  # 主题色大写 A 字标源图（1024×1024）
+├── examples/customer-agent/ # p15 配套零依赖标准库 HTTP 项目（三端页面、测试与 eval）
 ├── readme.md               # 本文件：内容地图与维护说明
 └── Agent.md                # 面向 AI Agent 的开发指南
 ```
@@ -55,21 +58,22 @@ favicon 采用站点主题色（`#4f46e5` / `#eef0ff`）的大写 A 字标：浅
 
 | # | 章节 | 路径 | 已覆盖小节 |
 |---|---|---|---|
+| 入 | 💻 代码与环境快速入门 | `chapters/quickstart.html` | Python、Shell、JSON、HTTP、HTML/CSS/JS、目录树/Markdown/Dockerfile 速查，逐行拆解真片段 |
 | 01 | 🎯 核心概念 | `index.html` | 定义、四大支柱、最小可运行 Agent 循环、数据口径说明 |
-| 02 | 🔄 开发全流程（ADLC） | `chapters/p2.html` | 八阶段闭环、各阶段产出与准入门槛 |
-| 03 | 🧰 技术栈与选型 | `chapters/p3.html` | 三层技能栈、技术到场景映射、服务分层架构与层间交互、框架对比与决策三问法 |
-| 04 | 🚀 六个月学习路线 | `chapters/p4.html` | 从 0 到 1 的六个阶段、核心学习资源 |
+| 02 | 🔄 开发全流程（ADLC） | `chapters/p2.html` | 八阶段闭环、五个关键阶段产出与准入门槛 |
+| 03 | 🧰 技术栈与选型 | `chapters/p3.html` | 四层技能栈、技术到场景映射、服务分层架构与层间交互、框架对比与决策三问法 |
+| 04 | 🚀 六个月学习路线 | `chapters/p4.html` | 六个月、五个阶段、核心学习资源 |
 | 05 | 🛡️ 实战与避坑 | `chapters/p5.html` | Demo vs 生产、安全权限治理、新手五大误区 |
 | 06 | 💼 职业发展 | `chapters/p6.html` | 三阶段职业阶梯、不同背景切入点 |
 | 07 | ✍️ 提示词与上下文工程 | `chapters/p7.html` | 系统提示三层结构、上下文窗口预算、压缩与摘要 |
 | 08 | 🧠 记忆与检索 | `chapters/p8.html` | 短期/长期记忆、RAG 六步链路、向量库选型、召回评估 |
-| 09 | 🛠️ 工具调用与多 Agent 协作 | `chapters/p9.html` | 调用协议、失败四道防线、三种编排模式 |
+| 09 | 🛠️ 工具调用与多 Agent 协作 | `chapters/p9.html` | 调用协议、失败四道防线、四种编排模式 |
 | 10 | 📊 评测与可观测性 | `chapters/p10.html` | 三层评测、LLM-as-judge、Tracing、反馈闭环 |
 | 11 | ⚖️ 成本、延迟与安全治理 | `chapters/p11.html` | 成本归因、延迟杠杆、权限边界与提示注入防护 |
 | 12 | 🧪 生产案例拆解 | `chapters/p12.html` | 客服知识助手、研发助手、数据分析 Agent、共性经验 |
 | 13 | 🩺 常见问题与排错 | `chapters/p13.html` | 通用排查顺序；行为类 / 工程类 / 安全类问题速查表 |
 | 14 | 🎓 学习资料指南 | `chapters/p14.html` | 分阶段文档/论文/练习项目清单与资料收集误区 |
-| 15 | 🔨 实操案例：客服知识助手 | `chapters/p15.html` | 工程交付物、项目脚手架与目录、响应契约、检索阈值、权限状态机、回归与打包部署；PRD 与功能设计弹窗、v5 端到端链路与三端闭环演示、完整可运行项目 `examples/customer-agent/` |
+| 15 | 🔨 实操案例：客服知识助手 | `chapters/p15.html` | 工程交付物、响应契约、检索阈值、权限状态机、回归与发布清单；PRD 与功能设计弹窗、v5 端到端链路与三端闭环演示、完整可运行项目 `examples/customer-agent/` |
 | 附 | 📖 术语表 | `chapters/glossary.html` | 14 条高频术语，正文链接到对应锚点 |
 
 ## 内容规划执行情况

@@ -19,18 +19,19 @@
             <h2><i data-lucide="layers"></i> 技术栈与选型</h2>
             <p class="sub">
               Agent
-              开发的技术栈"不深但很宽"——按三个层级逐层攻克，每一层都有明确的最低要求。
+              开发的技术栈"不深但很宽"——按四个层级逐层攻克，每一层都有明确的最低要求。
             </p>
           </div>
 
           <div class="card" id="p3-stack">
             <div class="card-head">
               <span class="tag">Stack</span>
-              <h3>三层技能栈</h3>
+              <h3>四层技能栈</h3>
             </div>
             <p class="desc">
               颜色代表层级：<span class="badge b-b">基础层 · 必备</span>
               <span class="badge b-g">核心层 · 重点</span>
+              <span class="badge b-b">工程层 · 生产必备</span>
               <span class="badge b-r">进阶层 · 加分</span>
             </p>
             <div class="stack">
@@ -39,7 +40,7 @@
                 <div class="stack-item">
                   <span class="dot" style="background: var(--brand)"></span
                   ><b>Python 工程</b
-                  ><span>异步编程、装饰器、类型注解、FastAPI</span>
+                  ><span>异步编程、装饰器、类型注解、HTTP 服务基础</span>
                 </div>
                 <div class="stack-item">
                   <span class="dot" style="background: var(--brand)"></span
@@ -128,7 +129,7 @@
               <span class="ni">✅</span
               ><span
                 ><b>最低入行门槛：</b>基础层全部 + 核心层的 RAG 与工具调用 +
-                熟悉 LangChain +
+                熟悉至少一种编排框架（如 LangChain）或标准库实现 +
                 <b>一个完整的端到端项目经验</b
                 >。项目经验往往比学历更具竞争力。</span
               >
@@ -153,7 +154,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><b>Python / FastAPI</b></td><td>服务层</td><td>把能力包成 HTTP 接口，处理请求、校验参数、编排调用</td></tr>
+                  <tr><td><b>Python HTTP 服务（标准库 / FastAPI）</b></td><td>服务层</td><td>把能力包成 HTTP 接口，处理请求、校验参数、编排调用；教学示例用标准库，生产可选 FastAPI</td></tr>
                   <tr><td><b>LLM 原理与 API</b></td><td>模型层</td><td>理解意图、生成回答；决定什么时候必须交给检索或工具</td></tr>
                   <tr><td><b>Prompt 工程</b></td><td>编排层</td><td>约束输出格式、注入上下文与角色边界，让模型按契约回答</td></tr>
                   <tr><td><b>MySQL / Redis</b></td><td>数据层</td><td>MySQL 存订单等业务数据；Redis 存会话状态与缓存，重启不丢</td></tr>
@@ -278,7 +279,7 @@
               <div class="arch-layer l-gateway">
                 <div class="arch-name">② 接入层</div>
                 <div class="arch-desc">鉴权、限流、会话定位、统一响应；脏数据在这一层拦住</div>
-                <div class="arch-tech">FastAPI / Nginx · BFF · Supabase Auth</div>
+                <div class="arch-tech">标准库 HTTP / FastAPI / Nginx · BFF · Supabase Auth</div>
               </div>
               <div class="arch-flow"><b>↓</b>内部 HTTP 或函数调用，传标准契约</div>
               <div class="arch-layer l-runtime">
@@ -402,7 +403,7 @@
             <div class="card-head"><span class="tag">延伸</span><h3>相关章节与术语</h3></div>
             <p class="desc">相关术语：<a href="glossary.html#g-react">ReAct</a> · <a href="glossary.html#g-rag">RAG</a></p>
             <div><a class="cross-link" href="p7.html">提示词与上下文 →</a> <a class="cross-link" href="p8.html">记忆与检索 →</a> <a class="cross-link" href="p9.html">工具与多 Agent →</a></div>
-            <p class="source-note">数据口径：本章结论为行业实践归纳；引用具体数字时请标注来源、统计时间窗与样本范围。</p>
+            <p class="source-note">数据口径：技术职责映射为工程实践归纳；具体选型需结合团队规模、数据规模与运维能力验证。</p>
           </div>
         </section>
       </main>

@@ -1,7 +1,12 @@
 /* p15 三端闭环演示：浏览器内模拟 dispatch 链路，与 examples/customer-agent/ 对齐。 */
 (function () {
-  var chat = document.getElementById("demo-chat");
-  if (!chat) return;
+  function byId(id) { return document.getElementById(id); }  // 取节点：缺失时返回 null
+  var chat = byId("demo-chat");  // 对话区
+  var compose = byId("demo-compose");  // 输入框所在表单
+  var escalate = byId("demo-escalate");  // 人工接管按钮
+  var docs = byId("demo-docs");  // 文档列表
+  var autoplayBtn = byId("demo-autoplay");  // 一键演示按钮
+  if (!chat || !compose || !escalate || !docs || !autoplayBtn) return;  // 任一节点缺失就不初始化
 
   var state = {
     docs: [
@@ -110,7 +115,7 @@
     var hits = retrieve(q);
     if (!hits.length) {
       span("retrieve", id, { code: "E_NO_SOURCE" });
-      return reply("资料不足，不确定，已转人工", "E_NO_SOURCE", [], id);
+      return reply("资料不足，不确定，请转人工", "E_NO_SOURCE", [], id);
     }
     var text = [], sources = [];
     for (var i = 0; i < hits.length; i++) {
@@ -195,9 +200,10 @@
   document.querySelectorAll("[data-demoask]").forEach(function (b) {
     b.addEventListener("click", function () { ask(b.getAttribute("data-demoask")); });
   });
-  document.getElementById("demo-compose").addEventListener("submit", function (e) {
+  compose.addEventListener("submit", function (e) {
     e.preventDefault();
-    var input = document.getElementById("demo-input");
+    var input = byId("demo-input");
+    if (!input) return;
     var v = input.value;
     input.value = "";
     ask(v);
@@ -211,14 +217,14 @@
       if (pane) pane.classList.add("active");
     });
   });
-  document.getElementById("demo-escalate").addEventListener("click", function () {
+  escalate.addEventListener("click", function () {
     var id = tid();
     state.step = "escalated";
     span("escalate", id, { code: "E_ESCALATED" });
     addMsg("bot", reply("坐席已接管当前会话", "E_ESCALATED", [], id));
     if (!playing) setStep(2, "状态已转人工，切到「运营管理员」下线文档试试");
   });
-  document.getElementById("demo-docs").addEventListener("click", function (e) {
+  docs.addEventListener("click", function (e) {
     var btn = findDocBtn(e.target);
     if (!btn) return;
     var id = btn.getAttribute("data-docid");
@@ -242,15 +248,14 @@
     if (playing) return;
     playing = true;
     resetDemo();
-    var btn = document.getElementById("demo-autoplay");
-    btn.textContent = "演示中…";
+    autoplayBtn.textContent = "演示中…";
     activateRole("user");
     setStep(1, "① 用户问「退款政策」→ 得到带来源的答案与 trace");
     ask("退款政策");
     setTimeout(function () {
       activateRole("agent");
       setStep(2, "② 坐席看到刚产生的 trace，点人工接管");
-      document.getElementById("demo-escalate").click();
+      escalate.click();
       setTimeout(function () {
         activateRole("admin");
         setStep(3, "③ 管理员下线 policy-v3");
@@ -261,12 +266,12 @@
           setStep(3, "④ 回用户端再问同一句 → 变成拒答，闭环完成");
           ask("退款政策");
           playing = false;
-          btn.textContent = "▶ 一键走通闭环";
+          autoplayBtn.textContent = "▶ 一键走通闭环";
         }, 700);
       }, 700);
     }, 700);
   }
-  document.getElementById("demo-autoplay").addEventListener("click", autoplay);
+  autoplayBtn.addEventListener("click", autoplay);
 
   addMsg("bot", reply("你好，我可以回答政策问题或查订单。试试下面的快捷问题。", "OK", [], "tr-0"));
   renderTraces();

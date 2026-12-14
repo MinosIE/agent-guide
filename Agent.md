@@ -6,8 +6,8 @@
 
 ## 0. 快速上手（30 秒版）
 
-- 项目一句话：多文件静态知识站，15 章 + 术语表，介绍 Agent 开发全流程、排错、学习资料与工程化实操案例。
-- 技术栈：原生 HTML + CSS + ES5 风格 JavaScript；16 个 HTML 页面、1 份 CSS、2 份 JS、2 份本地 vendor 库（highlight.js、Lucide）；无框架、无 CDN、无构建、无后端。
+- 项目一句话：多文件静态知识站，15 章 + 代码与环境快速入门 + 术语表，介绍 Agent 开发全流程、排错、学习资料与工程化实操案例。
+- 技术栈：原生 HTML + CSS + ES5 风格 JavaScript；17 个 HTML 页面、1 份 CSS、3 份 JS（含 p15 演示脚本）、2 份本地 vendor 库（highlight.js、Lucide）；无框架、无 CDN、无构建、无后端。
 - 运行：`open index.html`（`file://` 可用）或 `python3 -m http.server 8000` → `http://localhost:8000`。
 - 部署：GitHub Pages，分支 `main`，目录 `/ (root)`，站点根 `https://minosie.github.io/agent-guide/`。
 - 改代码前必读：本文件 §3；改内容前先看 `readme.md`「内容地图」。
@@ -16,7 +16,7 @@
 
 ### 1.1 项目目标与定位
 
-把 Agent 开发知识组织成可顺序阅读、也可按页直达的 15 章 + 术语表：概念 → 流程 → 选型 → 上下文 → 记忆 → 工具 → 评测 → 治理 → 案例 → 成长，另附按现象检索的排错手册、分阶段资料指南与 v1–v4 工程化实操案例。产物是面向人的静态网页，不是给外部 Agent 消费的 DSL / schema。
+把 Agent 开发知识组织成可顺序阅读、也可按页直达的 15 章 + 代码与环境快速入门 + 术语表：代码入门 → 概念 → 流程 → 选型 → 上下文 → 记忆 → 工具 → 评测 → 治理 → 案例 → 成长，另附按现象检索的排错手册、分阶段资料指南与 v1–v5 工程化实操案例。产物是面向人的静态网页，不是给外部 Agent 消费的 DSL / schema。
 
 ### 1.2 整体架构
 
@@ -26,14 +26,17 @@ agent-guide/
 ├── favicon.ico                # 多尺寸浏览器图标
 ├── favicon.png                # 256×256 Apple Touch 图标
 ├── chapters/
+│   ├── quickstart.html        # 代码与环境快速入门（Python/Shell/JSON/HTTP/前端）
 │   ├── p2.html … p15.html     # 第 2–15 章独立页面
 │   └── glossary.html          # 术语表
 ├── assets/css/style.css       # 全站样式；暗色令牌 + Lucide 尺寸 + 高亮配色
-├── assets/js/site.js          # NAV + 侧栏 + 主题 + 搜索 + 图标/高亮初始化
+├── assets/js/site.js          # NAV + 侧栏 + 主题 + 搜索 + 图标/高亮初始化 + 快速入门引导
 ├── assets/js/search-index.js  # SEARCH_INDEX 数组，驱动站内搜索
+├── assets/js/p15-demo.js      # p15 三端闭环浏览器内演示
 ├── assets/vendor/highlight.min.js  # 本地代码高亮库
 ├── assets/vendor/lucide.min.js     # 本地 SVG 图标库
 ├── assets/favicon-source.png       # 主题色大写 A 字标源图
+├── examples/customer-agent/   # p15 配套零依赖标准库 HTTP 项目（含测试与 eval）
 ├── readme.md                  # 人读：内容地图与维护说明
 └── Agent.md                   # Agent 读：本指南
 ```
@@ -61,11 +64,11 @@ agent-guide/
 
 | 项 | 实际值 |
 |---|---|
-| 语言 | HTML5 / CSS3 / ES5 风格 JavaScript（无 TypeScript、无 ES Module） |
-| 页面 | 16 个独立 HTML，共享 CSS 与 JS；无 SPA 框架 |
+| 语言 | HTML5 / CSS3 / ES5 风格语法 + 现代浏览器 DOM / Fetch API（无 TypeScript、无 ES Module、无构建） |
+| 页面 | 17 个独立 HTML，共享 CSS 与 JS；无 SPA 框架 |
 | 路由 | 真实页面 URL；章内锚点用 `#id`；浏览器前进 / 后退原生可用 |
 | 样式 | CSS 自定义属性主题 + Flex / Grid + `@media`；`html[data-theme="dark"]` 覆盖令牌 |
-| 依赖 / 构建 / 测试 | 无 `package.json`、无锁文件、无 CI、无自动化测试 |
+| 依赖 / 构建 / 测试 | 站点本体无 `package.json`、无锁文件、无 CI、无自动化测试；示例项目提供可选 pytest 单测与零依赖 eval 脚本 |
 | 数据 | 文案与统计数字内联在 HTML；搜索索引是本地 JS 数组，无 fetch |
 | 本地库 | highlight.js 11.11.1（代码高亮）、Lucide 0.468.0（SVG 图标），均在 `assets/vendor/` |
 
@@ -93,7 +96,7 @@ agent-guide/
 - 所有页面必须设置正确的 `SITE_BASE` 与资源路径：根页 `''` + `assets/...`，章节页 `'../'` + `../assets/...`。
 - 暗色主题只覆盖 `:root` 令牌，禁止在组件里重复写一套暗色样式。
 - 正文统一范式：`.page-hero` → 若干带 `id` 的 card → 延伸 card（术语 + 跨章 + 口径说明）。不加本页目录。
-- 新增页面必须同时登记 `NAV` 与 `SEARCH_INDEX`；二者是导航与搜索的唯一数据源。
+- 新增页面必须同时登记 `NAV`、`SEARCH_INDEX`、`readme.md` 内容地图与本文件；四者是导航、搜索与文档一致性的数据源。
 
 ## 2. 开发规则
 
@@ -105,7 +108,7 @@ agent-guide/
 
 ### 2.2 命名规范
 
-- 页面 id 与文件名：`p1`…`p12`、`glossary`；全小写。
+- 页面 id 与文件名：`p1`…`p15`、`quickstart`、`glossary`；全小写。
 - 卡片锚点：`pN-<short>`（如 `p8-rag`）；术语锚点：`g-<term>`（如 `g-eval`）。
 - class 用 kebab-case；CSS 变量用 `--name`；沿用 `.card` / `.table-wrap` / `.note` / `.tag` / `.stat` / `.cross-link` / `.glossary-grid`。
 
@@ -119,7 +122,7 @@ agent-guide/
 
 ### 2.5 API / 数据模型规范
 
-- 无 API、无后端、无 fetch；搜索数据来自 `window.SEARCH_INDEX` 数组。
+- 站点本体无 API、无后端；`examples/customer-agent/` 是独立的零依赖标准库 HTTP 示例服务，使用 `fetch` 调用自身接口。搜索数据来自 `window.SEARCH_INDEX` 数组。
 - 章节条目至少包含 `id`、`icon`、`title`、`summary`、`keywords`；`id` 必须与页面 id 一致。
 - 统计数字为静态文案；示意数字必须在正文标注口径，见 `index.html#data-note`。
 
@@ -127,7 +130,7 @@ agent-guide/
 
 - `pathOf(id)` 依赖 `SITE_BASE`；路径写错会导致资源 404 或链接跳错目录。
 - `currentId()` 无法识别的文件名会回退到 `p1`，表现为侧栏高亮错误而非报错。
-- 搜索索引缺 `id` 或 `SEARCH_INDEX` 未加载时，搜索结果为空但不抛错。
+- 搜索索引缺 `id` 等必填字段时，条目会被 `site.js` 过滤；`SEARCH_INDEX` 未加载时搜索结果为空。
 
 ### 2.7 日志规范
 
@@ -135,7 +138,7 @@ agent-guide/
 
 ### 2.8 测试要求
 
-无自动化测试。改动后按 §3.7 手工回归，至少覆盖首页、一个新章、术语表、搜索与主题。
+站点本体无自动化测试；`examples/customer-agent/` 的可选测试见其 README。改动后按 §3.7 手工回归，至少覆盖首页、一个新章、术语表、搜索与主题。
 
 ## 3. AI Agent 开发指导（最高优先级）
 
@@ -176,7 +179,7 @@ agent-guide/
 | 代码块没有高亮 | `<code>` 缺 `language-*` 类，或 vendor 脚本加载顺序错 | 补 `language-python` / `language-plaintext`，vendor 脚本先于 `site.js` |
 | 新页导航不出现 | 只建了 HTML，没加 `NAV` | 按 §3.3 五处同步 |
 | 搜索不到新页 | 没加 `SEARCH_INDEX` | 同上 |
-| 侧栏高亮总是第一页 | `currentId()` 没识别当前文件名 | 文件命名为 `pN.html` 或 `glossary.html` |
+| 侧栏高亮总是第一页 | `currentId()` 没识别当前文件名 | 文件命名为 `pN.html`、`quickstart.html` 或 `glossary.html` |
 | 暗色模式部分区域不变色 | 组件里硬编码了颜色 | 只用 CSS 变量 |
 
 ### 3.5 推荐开发流程
@@ -192,7 +195,8 @@ DevTools Console 报错 → 核对 `SITE_BASE` 与资源路径 → 核对 `NAV` 
 
 ### 3.7 如何避免破坏已有功能（回归清单）
 
-- [ ] 16 个页面逐个打开，内容非空、无 404。
+- [ ] 17 个页面逐个打开，内容非空、无 404。
+- [ ] `examples/customer-agent/`：`python3 eval/run_eval.py` 通过；如运行 pytest，测试通过。
 - [ ] 侧栏高亮与当前页面一致，所有跨章链接可达。
 - [ ] 搜索 `/` 打开，输入关键词能命中，结果链接可达，`Esc` 可关闭。
 - [ ] 主题切换生效，刷新后保持。
@@ -222,10 +226,10 @@ DevTools Console 报错 → 核对 `SITE_BASE` 与资源路径 → 核对 `NAV` 
 
 ## 5. 当前项目状态
 
-- 5.1 已完成：15 个正文章节 + 术语表；多文件拆分、深链、站内搜索、深色模式、排错手册、学习资料指南、v1–v5 工程化实操案例（含端到端链路与三端闭环演示）、零依赖完整可运行项目 `examples/customer-agent/`、PRD 与功能设计弹窗、代码高亮、Lucide 图标与主题 favicon 全部落地。
+- 5.1 已完成：15 个正文章节 + 代码快速入门 + 术语表；多文件拆分、深链、站内搜索、深色模式、排错手册、学习资料指南、v1–v5 工程化实操案例（含端到端链路与三端闭环演示）、零依赖完整可运行项目 `examples/customer-agent/`、PRD 与功能设计弹窗、代码高亮、Lucide 图标与主题 favicon 全部落地。
 - 5.2 开发中：无。
 - 5.3 未完成计划：示意招聘 / 薪资数字待替换为权威来源；章节可运行示例仍可继续扩充。
-- 5.4 技术债务：搜索索引需手工维护，与页面数量存在漂移风险；无自动化测试；示意数字未核实。
+- 5.4 技术债务：搜索索引需手工维护，与页面数量存在漂移风险；站点本体无自动化测试，示例项目测试需手动执行；示意数字未核实。
 - 5.5 已知问题：无服务端搜索，索引随 JS 下载；术语表条目数量固定为 14 条。
 - 5.6 后续规划：优先核实并替换统计数字，其次为每章补更多可运行示例，再考虑接入链接检查脚本。
 
@@ -253,3 +257,8 @@ DevTools Console 报错 → 核对 `SITE_BASE` 与资源路径 → 核对 `NAV` 
 - 2026-12-14：p3 补两块通用架构内容——「技术 → 场景」映射表（13 项技术对应系统层与职责）、「服务分层与层间交互」五层架构图 + 交互表 + 可观测横切说明；与 p15 分工（p3 讲通用分层，p15 讲单进程最小实现），双向链接；样式兼容窄屏与深色模式，同步搜索索引与 readme。
 - 2026-12-14：p3 加服务架构拓扑图（内联 SVG，零依赖）：三端 UI → 网关 → 编排服务 → LLM/检索/工具 → 数据层，可观测横切；实线主调用、虚线数据访问与观测上报，箭头与配色随主题切换。
 - 2026-12-14：p3 数据层补 PostgreSQL + pgvector 与 Supabase 选型——PG 一个库兼顾业务数据与向量、中小规模不必单独上向量库；Supabase 作为基于 PG 的一站式快速原型方案一笔带过，不单独立项；同步架构图与搜索关键词，与 p8 的 pgvector 行呼应。
+- 2026-12-14：新增 `chapters/quickstart.html` 代码快速入门页，只讲读懂本站示例必需的最小语法（Python 变量/函数/类/列表字典/分支缩进、shell/目录树/JSON/状态码），逐行拆解 p15 的 v1 片段；接入「基础认知」导航首位、站内搜索、readme 内容地图与 Agent.md，路径解析支持非 p 开头页面。
+- 2026-12-14：site.js 加 `injectQuickstartHints()`，给除快速入门页外的每个页面底部自动注入一条「代码看不懂？→ 代码快速入门」引导，避免逐页手改遗漏；路径按 `SITE_BASE` 拼接，首页与章节页均正确，样式随主题切换。
+- 2026-12-14：全站内容审查与修正——p15 的 v1–v5 片段按 `examples/customer-agent/` 重写（契约字段、状态机推进、dispatch 签名、Tracer、HTTP 入口与响应口径一致）；PRD/设计目标项标注实现状态；统一 p2/p3/p4/p8/p9/glossary/quickstart 的数字口径；p14 第 1 月改为标准库 HTTP 优先；补 p6 薪资口径；拆分多页重复数据说明。
+- 2026-12-14：示例项目修正——下线文档合并进 `GET /docs` 供管理端重新发布；Dockerfile 注释移到独立行；静态文件与 `PUT /docs` 增加路径校验；JSON 解析失败返回 400；演示脚本绑定 DOM 前统一校验；资料不足文案改为「请转人工」。
+- 2026-12-14：快速入门页从“只讲 Python”扩成全站代码与环境速查——新增 Shell、JSON、HTTP、HTML/CSS/JavaScript、目录树/Markdown/Dockerfile 卡片；Python 片段对齐 p15 v1 的四字段契约；表格补 caption/scope 与可滚动焦点样式；导航、全站引导、搜索标题/关键词、readme 内容地图同步为「代码与环境快速入门」。

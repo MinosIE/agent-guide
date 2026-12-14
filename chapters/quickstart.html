@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>代码与环境快速入门 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../favicon.png" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="quickstart">
+          <div class="page-hero">
+            <h2><i data-lucide="code-2"></i> 代码与环境快速入门</h2>
+            <p class="sub">不是编程课，只讲读懂本站例子必需的最小语法：Python、Shell、JSON、HTTP、HTML/CSS/JavaScript，以及目录树、Markdown、Dockerfile 这类文本。</p>
+          </div>
+
+          <div class="card" id="qs-orient">
+            <div class="card-head"><span class="tag">先知道</span><h3>本站会读到哪些文本</h3></div>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-orient-caption">
+              <table>
+                <caption id="qs-orient-caption">本站文本类型一览</caption>
+                <thead><tr><th scope="col" style="width:130px">问题</th><th scope="col">答案</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">用什么语言</th><td>逻辑示例主要是 <b>Python</b>；启动与验证用 <b>Shell</b>；配置是 <b>JSON</b>；三端调用是 <b>HTTP</b>；站点页面由 <b>HTML / CSS / JavaScript</b> 组成。文档用 Markdown，镜像脚本用 Dockerfile。</td></tr>
+                  <tr><th scope="row">注释怎么看</th><td>Python / Shell / Dockerfile 用 <code>#</code>；JavaScript 用 <code>//</code>；HTML 用 <code>&lt;!-- --&gt;</code>；JSON <b>不支持注释</b>，看到 <code>#</code> 就不是合法 JSON。</td></tr>
+                  <tr><th scope="row">代码从哪来</th><td>正文片段用于讲清一个点；能直接运行的完整实现在 <code>examples/customer-agent/</code>，两者是同一套逻辑。</td></tr>
+                  <tr><th scope="row">不需要什么</th><td>不需要前端框架、构建工具或数据库：站点本身是静态页；示例服务只用 Python 标准库。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info">
+              <span class="ni"><i data-lucide="lightbulb"></i></span
+              ><span><b>目标：</b>读完这一页，能看懂 <a href="p15.html">p15 实操案例</a> 和示例项目里的代码块在做什么；不要求你能从零写出来。</span>
+            </div>
+          </div>
+
+          <div class="card" id="qs-syntax">
+            <div class="card-head"><span class="tag">Python</span><h3>Python 最小语法速查</h3></div>
+            <p class="desc">左列是你在例子里会遇到的写法，右列是它的意思。按这张表对照代码，基本不会卡住。</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-py-caption">
+              <table>
+                <caption id="qs-py-caption">Python 写法速查</caption>
+                <thead><tr><th scope="col" style="width:190px">写法</th><th scope="col">怎么读</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code># 注释</code></th><td><code>#</code> 后面的内容是给人看的说明，程序跳过，不影响运行。</td></tr>
+                  <tr><th scope="row"><code>import json</code><br /><code>from dataclasses import dataclass</code></th><td>导入现成工具箱；后一种是“从某个工具箱里只拿一个工具”。</td></tr>
+                  <tr><th scope="row"><code>x = "退款政策"</code></th><td>把右侧的值装进变量 <code>x</code>，后面用 <code>x</code> 代表它。</td></tr>
+                  <tr><th scope="row"><code>def answer(question):</code></th><td>定义一个叫 <code>answer</code> 的函数，括号里是它要接收的输入。<code>def</code> 是 define（定义）的缩写。</td></tr>
+                  <tr><th scope="row"><code>return Reply(...)</code></th><td>函数把结果交回给调用方；<code>Reply(...)</code> 是“按 Reply 这个模板造一个结果”。</td></tr>
+                  <tr><th scope="row"><code>class Reply:</code></th><td>定义一个“模板”（类），规定结果有哪些字段。<code>@dataclass</code> 是贴在它上面的装饰器，自动生成初始化方法。</td></tr>
+                  <tr><th scope="row"><code>field(default_factory=list)</code><br /><code>trace_id: str = ""</code></th><td>给字段设默认值。列表用 <code>default_factory</code> 避免多个对象共用同一个空列表；字符串默认值就是空串。</td></tr>
+                  <tr><th scope="row"><code>DOCS = [ {...}, {...} ]</code></th><td>方括号是列表（按顺序排的一串东西），花括号是字典（“名字 → 值”的对应表，也叫键值对）。</td></tr>
+                  <tr><th scope="row"><code>d["text"]</code></th><td>从字典 <code>d</code> 里取出键 <code>"text"</code> 对应的值；<code>d.get(k)</code> 是更安全的取法，找不到时返回空值。</td></tr>
+                  <tr><th scope="row"><code>if not hits:</code></th><td>如果 <code>hits</code> 是空的（没检索到内容），就走这个分支。<code>not</code> 表示“取反”；后面缩进的代码属于这个分支。</td></tr>
+                  <tr><th scope="row"><code>for d in DOCS:</code></th><td>把 <code>DOCS</code> 里的每一项轮流拿出来，临时叫 <code>d</code>，重复执行缩进的代码。</td></tr>
+                  <tr><th scope="row"><code>[... for d in DOCS]</code></th><td>列表推导式：把上面的循环压缩成一行，“对每一项做同样的处理，收集成新列表”。</td></tr>
+                  <tr><th scope="row"><code>try: ... except ...:</code></th><td>先试着执行；如果出错（如超时），跳到 <code>except</code> 分支处理，不让一次失败拖垮整轮。</td></tr>
+                  <tr><th scope="row"><code>def f(**kwargs):</code></th><td>接收一堆“名字=值”形式的额外参数；调用 <code>f(timeout=3)</code> 后，函数里用 <code>kwargs["timeout"]</code> 取值。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">缩进很重要：Python 用缩进表示“这段代码属于上面的 if / for / def”，不像别的语言用大括号。</p>
+          </div>
+
+          <div class="card" id="qs-walkthrough">
+            <div class="card-head"><span class="tag">拆解</span><h3>逐行读一段真代码</h3></div>
+            <p class="desc">这是 <a href="p15.html#p15-v1">p15 的 v1</a> 片段，定义了所有分支统一返回的结果结构。右边逐行解释为什么这么写。</p>
+            <pre><code class="language-python">from dataclasses import dataclass, field  # 导入数据类与默认值工具
+
+@dataclass  # 装饰器：自动补全初始化方法
+class Reply:  # 统一结果模板
+    answer: str  # 字段1：给用户看的答案
+    code: str  # 字段2：机器判断的状态码
+    sources: list = field(default_factory=list)  # 字段3：引用来源，失败时为空
+    trace_id: str = ""  # 字段4：串联一次请求，v1 暂不启用
+
+ERRORS = {"empty": "问题不能为空"}  # 错误文案集中管理
+
+def validate(question):  # 输入校验函数
+    return bool(question and question.strip())  # 只接受非空字符串
+
+def answer(question):  # 入口函数
+    if not validate(question):  # 校验不通过
+        return Reply(ERRORS["empty"], "E_EMPTY")  # 结构化错误，不抛异常
+    return Reply("7 天内可无理由退款", "OK", ["policy-v3@2026-01"])  # 成功也带来源版本</code></pre>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-walk-caption">
+              <table>
+                <caption id="qs-walk-caption">v1 片段逐行解释</caption>
+                <thead><tr><th scope="col" style="width:190px">看到什么</th><th scope="col">读懂它</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>@dataclass</code> + <code>class Reply</code></th><td>规定“所有分支都返回同一组字段”。调用方永远知道去哪取答案、状态码和来源。</td></tr>
+                  <tr><th scope="row"><code>field(default_factory=list)</code> / <code>trace_id: str = ""</code></th><td>给可选字段设默认值；不传 <code>sources</code> 时自动是空列表，不传 <code>trace_id</code> 时是空字符串。</td></tr>
+                  <tr><th scope="row"><code>ERRORS = {...}</code></th><td>错误文案集中放一处，改文案不用改判断逻辑。</td></tr>
+                  <tr><th scope="row"><code>def validate</code> / <code>def answer</code></th><td>两个函数：前者只判断输入是否为空，后者决定返回什么。函数名就是它的职责。</td></tr>
+                  <tr><th scope="row"><code>if not validate(...)</code></th><td>一条分支：校验失败返回错误码 <code>E_EMPTY</code>，不再往下走。</td></tr>
+                  <tr><th scope="row"><code>Reply(..., [...])</code></th><td>构造结果；第三个参数是列表。成功也带来源 <code>policy-v3@2026-01</code>，对应工程化里的“可溯源”。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span><b>读代码顺序：</b>先看定义了哪些“模板”（class / 字典），再看有哪些函数（def），最后看 if 分支决定返回什么。不用从第一行逐字读到最后。</span>
+            </div>
+          </div>
+
+          <div class="card" id="qs-shell">
+            <div class="card-head"><span class="tag">Shell</span><h3>命令行速查</h3></div>
+            <p class="desc">README 和 p15 里的命令行用来启动、验证和交付。看到一行命令，就是把它复制进终端执行；<code>#</code> 后面是说明，不用复制。</p>
+            <pre><code class="language-bash">cd examples/customer-agent   # 进入项目目录
+python3 --version            # 先看 Python 版本
+python3 app/main.py          # 启动服务，浏览器打开 http://localhost:8000
+python3 eval/run_eval.py     # 跑发布准入回归</code></pre>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-shell-caption">
+              <table>
+                <caption id="qs-shell-caption">Shell 写法速查</caption>
+                <thead><tr><th scope="col" style="width:190px">写法</th><th scope="col">怎么读</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>cd examples/customer-agent</code></th><td>change directory，进入项目目录；后面的命令都在这个目录里执行。</td></tr>
+                  <tr><th scope="row"><code>python3 --version</code></th><td>查看 Python 版本。Windows 通常把 <code>python3</code> 写成 <code>python</code>。</td></tr>
+                  <tr><th scope="row"><code>python3 app/main.py</code></th><td>用 Python 解释器运行一个 <code>.py</code> 文件；这里是启动 HTTP 服务。</td></tr>
+                  <tr><th scope="row"><code># 说明文字</code></th><td>Shell 注释，不会被执行；用来解释这一行命令做什么。</td></tr>
+                  <tr><th scope="row"><code>http://localhost:8000</code></th><td>这是浏览器地址，不是命令；<code>localhost</code> 指本机，<code>8000</code> 是端口。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="qs-json">
+            <div class="card-head"><span class="tag">JSON</span><h3>配置速查</h3></div>
+            <p class="desc">示例项目的阈值、重试次数和 trace 路径都写在 JSON 里。JSON 是“键 → 值”的纯文本，键和字符串必须用双引号，末尾不能多逗号。</p>
+            <pre><code class="language-json">{
+  "retrieval": { "top_k": 2, "threshold": 0.3 },
+  "agent": { "max_retry": 3 },
+  "tracing": { "sink": "traces.jsonl" }
+}</code></pre>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-json-caption">
+              <table>
+                <caption id="qs-json-caption">JSON 写法速查</caption>
+                <thead><tr><th scope="col" style="width:190px">写法</th><th scope="col">怎么读</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>{ ... }</code></th><td>对象：一组“键: 值”，键必须用双引号包起来。</td></tr>
+                  <tr><th scope="row"><code>[ ... ]</code></th><td>数组：按顺序排列的一组值，例如回归集里的多条用例。</td></tr>
+                  <tr><th scope="row"><code>"threshold": 0.3</code></th><td>键是 <code>threshold</code>，值是数字 <code>0.3</code>；字符串要加引号，数字不加。</td></tr>
+                  <tr><th scope="row"><code>true</code> / <code>false</code> / <code>null</code></th><td>JSON 的布尔值和空值，都是小写；不要写成 Python 的 <code>True</code> / <code>None</code>。</td></tr>
+                  <tr><th scope="row"><code>cfg["retrieval"]["threshold"]</code></th><td>Python 读取配置的方式：先取 <code>retrieval</code> 这一层，再取 <code>threshold</code>。</td></tr>
+                  <tr><th scope="row">修改后重启</th><td>示例项目在启动时读一次配置；改完 <code>config/config.json</code> 后要重启服务才生效。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="qs-http">
+            <div class="card-head"><span class="tag">HTTP</span><h3>三端接口速查</h3></div>
+            <p class="desc">用户、坐席、管理员三个页面都通过 HTTP 调同一个服务。读接口只要抓住四件事：方法、路径、请求体、响应状态码。</p>
+            <pre><code class="language-http">POST /chat                       # 终端用户提问，请求体带 question / session_id
+GET  /traces?session_id=xxx      # 坐席按会话查 trace
+GET  /docs                       # 管理员列出在线与下线文档
+PUT  /docs                       # 管理员发布或下线文档</code></pre>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-http-caption">
+              <table>
+                <caption id="qs-http-caption">HTTP 写法速查</caption>
+                <thead><tr><th scope="col" style="width:190px">看到什么</th><th scope="col">读懂它</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>GET</code></th><td>读取资源，通常没有请求体；<code>GET /traces</code> 是“把轨迹取出来看”。</td></tr>
+                  <tr><th scope="row"><code>POST</code></th><td>提交一个新请求；<code>POST /chat</code> 的请求体是 <code>{"question": "退款政策"}</code>。</td></tr>
+                  <tr><th scope="row"><code>PUT</code></th><td>更新或发布资源；<code>PUT /docs</code> 用请求体告诉服务发布还是下线哪份文档。</td></tr>
+                  <tr><th scope="row"><code>?session_id=xxx</code></th><td>查询参数，写在路径后面用 <code>?</code> 开头；多个参数用 <code>&amp;</code> 隔开。</td></tr>
+                  <tr><th scope="row"><code>200</code> / <code>400</code> / <code>404</code></th><td>响应状态码：成功 / 请求格式不对 / 找不到资源。程序先看它，再决定要不要用响应内容。</td></tr>
+                  <tr><th scope="row"><code>answer / code / sources</code></th><td>响应 JSON 里的字段；<code>code</code> 是状态码（如 <code>OK</code>、<code>E_EMPTY</code>），<code>sources</code> 是引用来源。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="qs-web">
+            <div class="card-head"><span class="tag">前端</span><h3>HTML / CSS / JavaScript 速查</h3></div>
+            <p class="desc">本站页面本身是 HTML（结构）+ CSS（样式）+ JavaScript（交互）。你不用写前端，但要能认出这些写法。</p>
+            <pre><code class="language-html">&lt;link rel="stylesheet" href="../assets/css/style.css" /&gt;  &lt;!-- 引入样式 --&gt;
+&lt;div id="sidebar-root"&gt;&lt;/div&gt;  &lt;!-- 空节点：JS 往这里注入导航 --&gt;
+&lt;script src="../assets/js/site.js"&gt;&lt;/script&gt;  &lt;!-- 引入交互脚本 --&gt;</code></pre>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-web-caption">
+              <table>
+                <caption id="qs-web-caption">前端写法速查</caption>
+                <thead><tr><th scope="col" style="width:190px">看到什么</th><th scope="col">读懂它</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>&lt;main&gt;</code> / <code>&lt;div&gt;</code></th><td>HTML 标签（元素）。<code>&lt;main&gt;</code> 是正文区域，<code>&lt;div&gt;</code> 是普通容器。</td></tr>
+                  <tr><th scope="row"><code>id="sidebar-root"</code> / <code>class="card"</code></th><td><code>id</code> 是页面内唯一标识，<code>class</code> 是样式分类；CSS 和 JS 靠它们找元素。</td></tr>
+                  <tr><th scope="row"><code>var(--brand)</code></th><td>CSS 变量：主题色写在 <code>:root</code> 里，组件统一引用，切深色模式只改变量。</td></tr>
+                  <tr><th scope="row"><code>document.getElementById("x")</code></th><td>JavaScript 按 id 找到页面节点；找不到返回 <code>null</code>，所以脚本会先判断。</td></tr>
+                  <tr><th scope="row"><code>addEventListener("click", fn)</code></th><td>给节点绑事件：点击时执行函数 <code>fn</code>。本站导航、主题、搜索都这么绑定。</td></tr>
+                  <tr><th scope="row"><code>fetch("/chat")</code></th><td>浏览器发 HTTP 请求；返回 Promise，后面接 <code>.then(...)</code> 处理响应。示例项目三端页面用它调接口。</td></tr>
+                  <tr><th scope="row"><code>window.SITE_BASE</code></th><td>本站自定义的路径基准：首页是空串，章节页是 <code>'../'</code>，用来拼资源与链接。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="qs-other">
+            <div class="card-head"><span class="tag">文件</span><h3>目录树、Markdown 与 Dockerfile</h3></div>
+            <p class="desc">这些不是编程语言，但会频繁出现在 README 和项目目录里，看懂它们才找得到文件。</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="qs-files-caption">
+              <table>
+                <caption id="qs-files-caption">文件文本速查</caption>
+                <thead><tr><th scope="col" style="width:170px">类型</th><th scope="col">长什么样</th><th scope="col">怎么读</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">目录树</th><td><code>├── app/</code> / <code>└── docs/</code></td><td>表示项目里有哪些文件和文件夹；缩进和连线代表层级，不是代码。</td></tr>
+                  <tr><th scope="row">Markdown</th><td><code>docs/policy-v3.md</code><br /><code># version: 2026-01</code></td><td><code>.md</code> 是文档；<code>#</code> 开头是标题，示例项目用它写文档版本头。</td></tr>
+                  <tr><th scope="row">Dockerfile</th><td><code>FROM python:3.12-slim</code><br /><code>CMD ["python3", "app/main.py"]</code></td><td>镜像构建脚本：<code>FROM</code> 选基础镜像，<code>COPY</code> 拷文件，<code>EXPOSE</code> 声明端口，<code>CMD</code> 是启动命令。</td></tr>
+                  <tr><th scope="row">.gitignore</th><td><code>__pycache__/</code> / <code>traces.jsonl</code></td><td>告诉 Git 哪些生成文件不用提交；清除缓存或 trace 时也可按这里找文件。</td></tr>
+                  <tr><th scope="row">README.md</th><td>项目根目录的说明书</td><td>先看“5 分钟上手”和“改完怎么验证”，再按“小白阅读路线”读代码。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="tag">延伸</span><h3>接着去哪</h3></div>
+            <p class="desc">看完这些，建议按这条线继续：<a href="../index.html">核心概念</a> → <a href="p3.html">技术栈与选型</a>（看代码放在哪一层）→ <a href="p15.html">实操案例</a>（看完整链路）→ <a href="glossary.html">术语表</a>（查不懂的词）。</p>
+            <div><a class="cross-link" href="p15.html">实操案例：客服知识助手 →</a> <a class="cross-link" href="glossary.html">术语表 →</a></div>
+            <p class="source-note">本页只覆盖读懂示例所需的最小语法；想系统学某一项，见 <a href="p14.html">学习资料指南</a>。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+  </body>
+</html>

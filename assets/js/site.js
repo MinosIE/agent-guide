@@ -6,8 +6,9 @@
     {
       group: "基础认知",
       items: [
+        { id: "quickstart", icon: "code-2", label: "代码与环境快速入门", num: "入" },
         { id: "p1", icon: "target", label: "核心概念", num: "01" },
-        { id: "p7", icon: "pen-line", label: "提示词与上下文", num: "07" },
+        { id: "p7", icon: "pen-line", label: "提示词与上下文工程", num: "07" },
       ],
     },
     {
@@ -17,9 +18,9 @@
         { id: "p3", icon: "layers", label: "技术栈与选型", num: "03" },
         { id: "p5", icon: "shield", label: "实战与避坑", num: "05" },
         { id: "p8", icon: "brain", label: "记忆与检索", num: "08" },
-        { id: "p9", icon: "wrench", label: "工具与多 Agent", num: "09" },
+        { id: "p9", icon: "wrench", label: "工具调用与多 Agent 协作", num: "09" },
         { id: "p10", icon: "chart-bar", label: "评测与可观测性", num: "10" },
-        { id: "p11", icon: "scale", label: "成本与安全", num: "11" },
+        { id: "p11", icon: "scale", label: "成本、延迟与安全治理", num: "11" },
         { id: "p13", icon: "stethoscope", label: "常见问题与排错", num: "13" },
       ],
     },
@@ -34,7 +35,7 @@
       items: [
         { id: "p4", icon: "rocket", label: "六个月学习路线", num: "04" },
         { id: "p14", icon: "graduation-cap", label: "学习资料指南", num: "14" },
-        { id: "p15", icon: "hammer", label: "实操案例：客服助手", num: "15" },
+        { id: "p15", icon: "hammer", label: "实操案例：客服知识助手", num: "15" },
         { id: "p6", icon: "briefcase", label: "职业发展", num: "06" },
       ],
     },
@@ -58,6 +59,7 @@
     var m = file.match(/^(p\d+)\.html$/);
     if (m) return m[1];
     if (file === "glossary.html") return "glossary";
+    if (file === "quickstart.html") return "quickstart";
     return "p1";
   }
 
@@ -144,7 +146,14 @@
     var overlay = document.getElementById("overlay");
     var input = document.getElementById("search-input");
     var results = document.getElementById("search-results");
-    var index = window.SEARCH_INDEX || [];
+    var index = (window.SEARCH_INDEX || []).filter(function (item) {
+      return (
+        item &&
+        ["id", "icon", "title", "summary", "keywords"].every(function (key) {
+          return typeof item[key] === "string" && item[key].trim();
+        })
+      );
+    });
 
     function show(query) {
       var q = (query || "").trim().toLowerCase();
@@ -210,6 +219,20 @@
     });
   }
 
+  function injectQuickstartHints() {
+    if (currentId() === "quickstart") return;
+    var pages = document.querySelectorAll(".page");
+    pages.forEach(function (page) {
+      if (page.querySelector(".qs-hint")) return;
+      var hint = document.createElement("div");
+      hint.className = "qs-hint";
+      hint.innerHTML =
+        '<i data-lucide="code-2"></i><span>代码看不懂？先花 1 分钟看</span>' +
+        '<a href="' + base + 'chapters/quickstart.html">代码与环境快速入门 →</a>';
+      page.appendChild(hint);
+    });
+  }
+
   function bindDocModals() {
     var root = document.getElementById("modal-root");
     if (!root) return;
@@ -253,5 +276,7 @@
   bindTheme();
   bindSearch();
   bindDocModals();
+  injectQuickstartHints();
+  paintIcons();
   if (window.hljs && window.hljs.highlightAll) window.hljs.highlightAll();
 })();

@@ -119,14 +119,14 @@ python3 -m pytest -q       # 单元测试（可选，需装 pytest）
 |---|---|
 | v1 契约 | `app/contract.py` |
 | v2 检索阈值与引用 | `app/retrieval.py` |
-| v3 权限、重试、状态机 | `app/tools.py`、`app/state.py` |
+| v3 权限、预留重试、状态机 | `app/tools.py`、`app/state.py` |
 | v4 回归、Tracing、发布准入 | `app/tracing.py`、`eval/` |
 | v5 总入口与三端调用 | `app/service.py`、`app/main.py`、`web/` |
 
 ## 工程边界
 
 - 意图分流与检索打分是规则桩；生产换分类器与向量库，流程结构不变。
-- 订单库是内存字典；生产换业务 API，权限仍由代码侧判定。
+- 订单库是内存字典；生产换业务 API，权限仍由代码侧判定。只读工具的重试封装已预留，当前未启用。
 - 会话状态存在进程内存；生产换 Redis，重启不丢会话。
 - trace 写本地 jsonl；生产换日志系统或消息队列。
 - 教学示例未实现鉴权、限流与审计，上线前需补齐。
