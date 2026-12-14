@@ -1073,3 +1073,300 @@ pre code.hljs {
   font-weight: 700;
 }
 
+/* ===== 文档弹窗 ===== */
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.doc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.18s ease;
+}
+.doc-btn:hover {
+  filter: brightness(0.97);
+}
+.doc-btn .lucide {
+  width: 16px;
+  height: 16px;
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 12, 20, 0.55);
+  z-index: 120;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-panel {
+  width: min(900px, 94vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h3 {
+  font-size: 16px;
+}
+.modal-close {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.modal-close:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.modal-body {
+  padding: 20px 24px 28px;
+  overflow-y: auto;
+}
+.modal-body h4 {
+  font-size: 14.5px;
+  color: var(--brand);
+  margin: 18px 0 8px;
+}
+.modal-body h4:first-child {
+  margin-top: 0;
+}
+.modal-body p,
+.modal-body li {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.modal-body ul {
+  padding-left: 20px;
+}
+.modal-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 8px 0;
+}
+.modal-body th,
+.modal-body td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.modal-body th {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.demo {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.demo-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.demo-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.demo-tab.active {
+  border-bottom-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.demo-body { padding: 14px; }
+.demo-pane { display: none; }
+.demo-pane.active { display: block; }
+.demo-chat {
+  height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg);
+}
+.demo-msg {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.demo-msg.user { margin-left: 30px; background: var(--brand-soft); }
+.demo-msg.bot { margin-right: 30px; border: 1px solid var(--line); background: var(--surface); }
+.demo-msg-text { color: var(--ink); }
+.demo-msg-meta { margin-top: 4px; font-size: 11px; color: var(--ink-3); }
+.demo-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.demo-quick button,
+.demo-action {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.demo-quick button:hover,
+.demo-action:hover { border-color: var(--brand); color: var(--brand); }
+.demo-compose { display: flex; gap: 8px; margin-top: 10px; }
+.demo-compose input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+.demo-compose button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: var(--brand);
+  color: var(--surface);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.demo-hint { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); }
+.demo-traces,
+.demo-docs {
+  min-height: 180px;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  background: var(--bg);
+}
+.demo-trace {
+  display: block;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.demo-trace:last-child { border-bottom: 0; }
+.demo-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.demo-doc:last-child { border-bottom: 0; }
+.demo-doc button {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.demo-empty { padding: 8px; font-size: 12px; color: var(--ink-3); }
+.demo-action { margin-top: 10px; }
+.demo-script {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.demo-step {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.demo-step.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.demo-step-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--surface);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.demo-step b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+.demo-step div span { font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+.demo-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#demo-autoplay {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--brand);
+  color: var(--surface);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#demo-status { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+

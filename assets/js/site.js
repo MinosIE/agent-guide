@@ -30,6 +30,12 @@
       ],
     },
     {
+      group: "实操案例",
+      items: [
+        { id: "p15", icon: "hammer", label: "实操案例：客服助手", num: "15" },
+      ],
+    },
+    {
       group: "成长路径",
       items: [
         { id: "p4", icon: "rocket", label: "六个月学习路线", num: "04" },
@@ -209,9 +215,48 @@
     });
   }
 
+  function bindDocModals() {
+    var root = document.getElementById("modal-root");
+    if (!root) return;
+    root.innerHTML =
+      '<div class="modal-overlay" id="doc-overlay" role="dialog" aria-modal="true">' +
+      '<div class="modal-panel">' +
+      '<div class="modal-head"><h3 id="doc-title"></h3>' +
+      '<button class="modal-close" id="doc-close" type="button">关闭</button></div>' +
+      '<div class="modal-body" id="doc-body"></div>' +
+      "</div></div>";
+    var overlay = document.getElementById("doc-overlay");
+    var body = document.getElementById("doc-body");
+    var title = document.getElementById("doc-title");
+
+    function close() {
+      overlay.classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-modal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tpl = document.getElementById("tpl-" + btn.getAttribute("data-modal"));
+        if (!tpl) return;
+        title.textContent = btn.getAttribute("data-modal-title") || "文档";
+        body.innerHTML = tpl.innerHTML;
+        overlay.classList.add("open");
+        body.scrollTop = 0;
+        paintIcons();
+      });
+    });
+    document.getElementById("doc-close").addEventListener("click", close);
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+  }
+
   renderSidebar();
   renderSearch();
   bindTheme();
   bindSearch();
+  bindDocModals();
   if (window.hljs && window.hljs.highlightAll) window.hljs.highlightAll();
 })();

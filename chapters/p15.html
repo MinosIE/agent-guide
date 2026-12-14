@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>实操案例：客服知识助手 · Agent 开发从入门到精通</title>
+    <script>window.SITE_BASE = '../';</script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../favicon.png" />
+    <script>try { if (localStorage.getItem('agent-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="sidebar-root"></div>
+      <main>
+        <section class="page active" id="p15">
+          <div class="page-hero">
+            <h2><i data-lucide="hammer"></i> 实操案例：客服知识助手</h2>
+            <p class="sub">用一个贯穿项目讲工程化：契约先定、失败可判、权限在代码里、发布有准入。</p>
+          </div>
+
+          <div class="card" id="p15-entry">
+            <div class="card-head"><span class="tag">入口</span><h3>页面讲核心，完整实现看项目</h3></div>
+            <p class="desc">
+              本页只讲工程化主线：为什么分层、契约怎么定、失败如何处理、闭环如何验证。可独立运行的完整实现在 <code>examples/customer-agent/</code>，零第三方依赖，下载后一条命令启动。
+            </p>
+            <pre><code class="language-bash">cd examples/customer-agent
+python3 app/main.py          # 打开 http://localhost:8000</code></pre>
+            <p class="source-note">
+              完整目录、三端页面、知识文档、pytest 测试与发布准入脚本见项目 <code>README.md</code>；镜像构建见 <code>Dockerfile</code>。下面的片段用于理解每条链路为什么这样设计。
+            </p>
+          </div>
+
+          <div class="card" id="p15-scenario">
+            <div class="card-head"><span class="tag">场景</span><h3>需求与约束</h3></div>
+            <p class="desc">
+              业务方要一个内部客服助手：基于政策文档回答售后问题，能查订单，资料不足时转人工。上线要求：<strong>答案可溯源、越权零容忍、每次变更可回归、出问题能定位到某一步</strong>。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">维度</th><th>约束</th><th>工程含义</th></tr></thead>
+                <tbody>
+                  <tr><td><b>正确性</b></td><td>不能编造政策</td><td>检索不到就拒答；引用带文档版本</td></tr>
+                  <tr><td><b>安全</b></td><td>只能查本人订单</td><td>权限判断在代码侧，模型不参与</td></tr>
+                  <tr><td><b>稳定性</b></td><td>工具超时不能拖垮整轮</td><td>独立超时、有限重试、明确降级</td></tr>
+                  <tr><td><b>可维护性</b></td><td>改提示词不能靠肉眼验收</td><td>回归集 + 状态机 + 发布准入</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note info">
+              <span class="ni"><i data-lucide="lightbulb"></i></span
+              ><span
+                ><b>工程化不是加框架：</b>是把「我觉得能跑」变成「有契约、有失败分支、有证据」。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p15-docs">
+            <div class="card-head"><span class="tag">文档</span><h3>需求与设计，先于代码</h3></div>
+            <p class="desc">
+              这个案例不是先写代码再补文档：先把「用户要什么、系统怎么分、失败怎么算」写清楚，再进入实现。点击按钮查看完整 PRD 与功能设计。
+            </p>
+            <div class="doc-actions">
+              <button class="doc-btn" type="button" data-modal="prd" data-modal-title="客服知识助手 · 需求文档（PRD）"><i data-lucide="book-open"></i> 查看需求文档</button>
+              <button class="doc-btn" type="button" data-modal="design" data-modal-title="客服知识助手 · 功能设计"><i data-lucide="layers"></i> 查看功能设计</button>
+            </div>
+            <p class="source-note">文档随站点一起版本化；改需求时同步更新页面里的模板内容。</p>
+          </div>
+
+          <div class="card" id="p15-arch">
+            <div class="card-head"><span class="tag">架构</span><h3>四层结构与职责边界</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:110px">层</th><th>负责</th><th>不负责</th></tr></thead>
+                <tbody>
+                  <tr><td><b>接入层</b></td><td>输入校验、状态码、统一响应</td><td>不做检索或权限判断</td></tr>
+                  <tr><td><b>检索层</b></td><td>切分、召回、阈值过滤、引用版本</td><td>不生成自然语言答案</td></tr>
+                  <tr><td><b>执行层</b></td><td>工具调用、重试、权限、状态推进</td><td>不决定业务规则</td></tr>
+                  <tr><td><b>保障层</b></td><td>回归集、Tracing、成本统计、发布准入</td><td>不参与在线请求</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">边界的意义：出问题时能按层定位，改一层不需要全站回归。</p>
+          </div>
+
+          <div class="card" id="p15-artifacts">
+            <div class="card-head"><span class="tag">交付物</span><h3>工程化体现在哪里</h3></div>
+            <p class="desc">工程化不体现在代码行数，而体现在<strong>能被别人接手、能被程序验证、能撤回</strong>的交付物上。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:120px">维度</th><th>交付物</th><th>解决的问题</th></tr></thead>
+                <tbody>
+                  <tr><td><b>契约</b></td><td><code>app/contract.py</code> + 错误码表</td><td>调用方不因分支字段不同而崩</td></tr>
+                  <tr><td><b>分层</b></td><td><code>app/</code> 按职责拆模块</td><td>出事能定位到某一层</td></tr>
+                  <tr><td><b>配置</b></td><td><code>config/config.json</code> + 环境变量</td><td>阈值、预算不写死</td></tr>
+                  <tr><td><b>失败处理</b></td><td>超时、有限重试、拒答、兜底</td><td>局部失败不扩散成全局故障</td></tr>
+                  <tr><td><b>验证</b></td><td><code>tests/</code> + <code>eval/cases.json</code></td><td>改提示词后能自动回归</td></tr>
+                  <tr><td><b>观测</b></td><td><code>app/tracing.py</code>：trace/token/耗时</td><td>线上问题可回放、成本可归因</td></tr>
+                  <tr><td><b>发布</b></td><td><code>Dockerfile</code> + <code>eval/run_eval.py</code> + 镜像 tag</td><td>能复现、能准入、能撤回</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="p15-v1">
+            <div class="card-head"><span class="tag">v1</span><h3>先定契约：响应结构与失败码</h3></div>
+            <p class="desc">
+              工程化第一步不是写功能，而是固定输入输出。所有分支返回同一个 <code>Reply</code> 结构，状态码由程序判定，文案才能随意改而不破坏调用方。
+            </p>
+            <pre><code class="language-python">from dataclasses import dataclass  # 用数据类固定返回结构，避免分支字段不一致
+
+@dataclass  # 装饰器：自动生成初始化方法
+class Reply:  # 统一响应模型：所有路径都返回这个类型
+    answer: str  # 面向用户的答案文本
+    code: str  # 机器可判定的状态码
+    sources: list  # 引用来源列表，失败时为空
+
+ERRORS = {"empty": "问题不能为空"}  # 错误文案集中管理，改文案不改逻辑
+
+def validate(question):  # 输入校验：脏数据在入口拦住
+    return bool(question and question.strip())  # 只接受非空字符串
+
+def answer(question):  # 第一版入口：先验证契约，不接模型
+    if not validate(question):  # 校验失败走独立分支
+        return Reply(ERRORS["empty"], "E_EMPTY", [])  # 返回结构化错误，不抛异常
+    return Reply("7 天内可无理由退款", "OK", ["policy-v3"])  # 成功也带来源版本</code></pre>
+            <div class="code-cap">运行 <code>python3 agent.py</code>。检查点：空输入返回 <code>E_EMPTY</code>，正常输入返回 <code>OK</code>，字段数量一致。</div>
+            <div class="note warn">
+              <span class="ni"><i data-lucide="triangle-alert"></i></span
+              ><span
+                ><b>常见错误：</b>某些分支返回字符串、某些返回字典。调用方一判断就崩，后面所有优化都做不下去。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p15-v2">
+            <div class="card-head"><span class="tag">v2</span><h3>检索层：阈值、引用与无答案兜底</h3></div>
+            <p class="desc">
+              检索不是「取前 k 条」就完事。要设阈值过滤低分项、给每条文档带版本，并把「没资料」做成一等公民，否则模型会拿噪声硬凑答案。
+            </p>
+            <pre><code class="language-python">DOCS = [  # 模拟文档库：真实项目来自 CMS 或对象存储
+    {"id": "policy-v3", "text": "7 天内可无理由退款", "version": "2026-01"},  # 每条带来源与版本
+    {"id": "ship-v1", "text": "同城次日达", "version": "2026-03"},  # 版本用于过期检查
+]  # 文档库结束：新增文档只需追加字典
+
+def score(text, query):  # 打分桩：真实项目换成 embedding + rerank
+    return sum(1 for w in query if w in text) / max(len(query), 1)  # 命中比例当分数
+
+def retrieve(query, top_k=2, threshold=0.3):  # 检索函数：返回带阈值的候选
+    ranked = [(d, score(d["text"], query)) for d in DOCS]  # 先给每条打分
+    hits = [d for d, s in ranked if s >= threshold]  # 低于阈值直接丢弃
+    return hits[:top_k]  # 只保留最相关的几条
+
+def answer(query):  # 第二版入口：先检索，再决定能不能回答
+    hits = retrieve(query)  # 第一步：召回
+    if not hits:  # 第二步：判断有没有可用资料
+        return Reply("资料不足，不确定", "E_NO_SOURCE", [])  # 拒答也是合法结果
+    text = "；".join(d["text"] for d in hits)  # 拼接命中内容
+    sources = [d["id"] + "@" + d["version"] for d in hits]  # 引用带版本，便于追溯
+    return Reply(text, "OK", sources)  # 成功返回结构与来源</code></pre>
+            <div class="code-cap">检查点：问「退款」返回 <code>OK</code> 且 sources 带版本；问无关问题返回 <code>E_NO_SOURCE</code>。</div>
+            <div class="note warn">
+              <span class="ni"><i data-lucide="triangle-alert"></i></span
+              ><span
+                ><b>常见错误：</b>只看「有没有召回」不看分数。“查到了但不相干”比“没查到”更危险，因为生成会把它当事实。</span
+              >
+            </div>
+            <a class="cross-link" href="p8.html">补原理：记忆与检索 →</a>
+          </div>
+
+          <div class="card" id="p15-v3">
+            <div class="card-head"><span class="tag">v3</span><h3>执行层：权限、重试与状态机</h3></div>
+            <p class="desc">
+              工具调用最怕三件事：越权、重复执行、无限循环。权限在代码里校验，重试只给只读操作，状态机决定下一步该追问还是结束。
+            </p>
+            <pre><code class="language-python">ORDERS = {"A100": {"status": "refunded", "owner": "u1"}}  # 模拟订单库，真实项目换成业务 API
+
+def check_permission(user, order):  # 权限判断只在代码里做
+    return user == order["owner"]  # 简化为归属比对，不交给模型决定
+
+def call_with_retry(fn, **kwargs):  # 只读工具的重试封装
+    for i in range(3):  # 最多三次，防止无限循环
+        try:  # 捕获异常，不让一次失败拖垮整轮
+            return fn(**kwargs)  # 调用工具函数
+        except TimeoutError:  # 只对超时重试，写操作不能盲目重来
+            if i == 2: raise  # 最后一次仍失败就向上抛出
+
+def agent(question, state):  # 状态机入口：返回回复与下一步状态
+    oid = state.get("order_id")  # 从会话状态读订单号
+    if not oid:  # 缺参数时追问，不猜
+        return Reply("请提供订单号", "E_NEED_PARAM", []), {"step": "ask_id"}  # 状态推进到追问
+    order = ORDERS.get(oid)  # 查订单
+    if not order:  # 查不到要明确失败
+        return Reply("未找到订单", "E_NOT_FOUND", []), {"step": "done"}  # 终止状态
+    if not check_permission("u1", order):  # 越权直接拦截
+        return Reply("无权访问", "E_FORBIDDEN", []), {"step": "done"}  # 安全优先于体验
+    return Reply(order["status"], "OK", [oid]), {"step": "done"}  # 成功并结束</code></pre>
+            <div class="code-cap">检查点：连续两轮调用，状态要从 <code>ask_id</code> 正确推进到 <code>done</code>；越权返回 <code>E_FORBIDDEN</code>。</div>
+            <div class="note warn">
+              <span class="ni"><i data-lucide="triangle-alert"></i></span
+              ><span
+                ><b>常见错误：</b>把状态存在提示词里“让它记住”。会话状态必须由程序持有并回传，模型只负责理解意图。</span
+              >
+            </div>
+            <a class="cross-link" href="p9.html">补原理：工具与多 Agent →</a>
+          </div>
+
+          <div class="card" id="p15-v4">
+            <div class="card-head"><span class="tag">v4</span><h3>保障层：回归、追踪与发布准入</h3></div>
+            <p class="desc">
+              前三层决定功能能不能跑，这一层决定敢不敢发。回归集来自真实失败案例，Tracing 记录每步输入/耗时/来源，发布准入用程序判定而不是会议讨论。
+            </p>
+            <pre><code class="language-python">CASES = [  # 回归集：真实线上失败案例优先入库
+    {"q": "退款政策", "code": "OK", "kw": "7 天"},  # 正常路径
+    {"q": "", "code": "E_EMPTY", "kw": ""},  # 边界路径
+]  # 回归集结束：线上失败案例持续补进来
+
+def run_eval(answer_fn):  # 评测入口：返回是否允许发布
+    failed = []  # 收集失败样本
+    for case in CASES:  # 逐条执行
+        result = answer_fn(case["q"])  # 调用被测实现
+        ok = result.code == case["code"] and case["kw"] in result.answer  # 程序判定
+        print(case["q"] or "&lt;empty&gt;", "PASS" if ok else "FAIL", result.sources)  # 打印来源便于定位
+        if not ok: failed.append(case["q"])  # 失败样本留作下一轮修复目标
+    return not failed  # 全部通过才放行发布</code></pre>
+            <div class="code-cap">发布准入脚本已放进完整项目；灰度与成本观察属于上线阶段，细节见项目 README 的工程边界。</div>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span
+                ><b>发布准入：</b>回归全过 + 无越权用例 + 成本在预算内 + 有回滚开关。缺任一项都不发。</span
+              >
+            </div>
+            <a class="cross-link" href="p10.html">补原理：评测与可观测性 →</a>
+          </div>
+
+          <div class="card" id="p15-v5">
+            <div class="card-head"><span class="tag">v5</span><h3>串成一条链：总入口与三端调用</h3></div>
+            <p class="desc">
+              前四版是分层片段，这一版补上把它们串起来的总入口：<code>dispatch()</code> 按「校验 → 分流 → 检索或工具 → 响应组装 → trace 落盘」走完整链路，转人工作为一等分支。三端调用同一个入口，只是权限与可见字段不同。
+            </p>
+            <pre><code class="language-python">from dataclasses import dataclass  # 数据类：固定契约
+import time, uuid  # 标准库：计时与生成 trace_id
+
+@dataclass  # 契约扩展：v1 的 Reply 增加 trace_id
+class Reply:
+    answer: str  # 面向用户的答案
+    code: str  # 程序可判定的状态码
+    sources: list  # 带版本的引用
+    trace_id: str = ""  # 串联本次请求
+
+class Tracer:  # 保障层：把每一步记成 span
+    def __init__(self): self.spans = []  # 内存缓冲，落盘见 tracing.py
+    def span(self, step, **kw):  # 记录一步
+        row = {"step": step, "ms": round(time.time()*1000), **kw}  # 组装记录
+        self.spans.append(row)  # 追加进列表
+
+def route(question):  # 意图分流：规则桩，生产换成分类器
+    if "人工" in question: return "human"  # 用户主动要求人工
+    if "订单" in question or "查" in question: return "order"  # 订单意图
+    return "knowledge"  # 其余按知识问答处理
+
+def dispatch(question, user, state, tracer):  # 总入口：串起整条流程
+    tid = uuid.uuid4().hex[:8]  # 生成 trace_id
+    if not validate(question):  # ① 输入校验
+        return Reply(ERRORS["empty"], "E_EMPTY", [], tid)  # 失败也带 trace_id
+    tracer.span("validate", trace_id=tid)  # 记录校验通过
+    intent = route(question)  # ② 意图分流
+    tracer.span("route", trace_id=tid, intent=intent)  # 记录分流结果
+    if intent == "human":  # 转人工分支：设计文档里的 ESCALATED
+        state["step"] = "escalated"  # 状态推进到人工接管
+        return Reply("已转人工，请稍候", "E_ESCALATED", [], tid)  # 明确告知用户
+    if intent == "order":  # 订单意图走工具执行
+        reply, state["step"] = agent(question, state)  # 复用 v3 状态机
+    else:  # 知识意图走检索
+        reply = retrieve_answer(question)  # 复用 v2 检索层
+    reply.trace_id = tid  # ③ 响应组装：补上 trace_id
+    tracer.span("respond", trace_id=tid, code=reply.code)  # ④ 记录结果
+    return reply  # 统一返回 Reply</code></pre>
+            <div class="code-cap">检查点：退款政策带版本来源；查订单缺单号进 ask_id；转人工返回 E_ESCALATED；三条路径共用同一个 trace_id。</div>
+            <pre><code class="language-python"># app/tracing.py —— 保障层落盘实现
+import json, time  # 标准库：序列化与计时
+
+class FileTracer(Tracer):  # 继承上面的 Tracer，换落盘方式
+    def __init__(self, sink="traces.jsonl"):  # 默认写本地文件
+        self.sink = sink  # 生产换成日志系统或消息队列
+        self.spans = []  # 保留内存副本，供坐席端实时查看
+    def span(self, step, trace_id, **kw):  # 覆盖父类方法
+        row = {"ts": time.time(), "step": step, "trace_id": trace_id, **kw}  # 组装 span
+        with open(self.sink, "a") as f:  # 追加写入
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")  # 一行一个 span
+        self.spans.append(row)  # 同步进内存，坐席端可读</code></pre>
+            <div class="code-cap">把 v1–v4 的函数按模块放进对应文件后，这段即可运行；trace_id 串起每一步，失败可回放。</div>
+            <pre><code class="language-python"># app/main.py —— 三端共用 dispatch，权限与可见字段由入口决定
+# 完整可运行代码见 examples/customer-agent/，零第三方依赖
+class Handler(BaseHTTPRequestHandler):  # 标准库 HTTP 服务，不装框架
+    def do_POST(self):  # 终端用户：对话接口
+        if self.path == "/chat":  # 接收问题、用户、会话 id
+            reply = dispatch(body["question"], body["user"], session, cfg, tracer)  # 走完整流程
+            self._json({"answer": reply.answer, "code": reply.code, "sources": reply.sources})  # 统一返回
+        elif self.path == "/escalate":  # 坐席人工接管
+            session["step"] = ESCALATED  # 状态推进到人工接管
+            self._json({"step": session["step"]})  # 返回结果
+    def do_GET(self):  # 客服坐席：查看追踪
+        if self.path.startswith("/traces"):  # 按会话查询
+            self._json(Tracer.load(session_id))  # 回放每一步
+    def do_PUT(self):  # 运营管理员：发布或下线文档
+        if self.path == "/docs":  # 接收文档、版本、状态
+            repo.upsert(body)  # 写入文档库，检索层下次请求生效
+            self._json({"version": body["version"]})  # 返回已生效版本</code></pre>
+            <div class="code-cap">三个端不是三套系统：同一个 dispatch，入口按角色校验权限。完整实现零依赖，<code>python3 app/main.py</code> 直接启动。</div>
+            <div class="note tip">
+              <span class="ni"><i data-lucide="trophy"></i></span
+              ><span
+                ><b>闭环标准：</b>用户能提问、坐席能定位与接管、管理员能改知识并立即验证效果。三端共用一条链路，才叫功能闭环。</span
+              >
+            </div>
+          </div>
+
+          <div class="card" id="p15-demo">
+            <div class="card-head"><span class="tag">演示</span><h3>三端闭环：一条链路，三种视角</h3></div>
+            <p class="desc">
+              <strong>闭环就是这条因果链：</strong>用户提问走完 <code>dispatch()</code> 并留下 trace → 坐席凭 trace 定位失败、必要时接管 → 管理员改文档后，用户下次提问立即变化。三个角色看的不是三套系统，而是同一条链路的三个切面。
+            </p>
+            <div class="demo-script">
+              <div class="demo-step" data-step="1">
+                <span class="demo-step-num">1</span>
+                <div><b>用户提问</b><span>点「退款政策」或「查订单」，看答案带来源与 trace_id</span></div>
+              </div>
+              <div class="demo-step" data-step="2">
+                <span class="demo-step-num">2</span>
+                <div><b>坐席观测</b><span>切到坐席看刚产生的 trace，点「人工接管」推进状态</span></div>
+              </div>
+              <div class="demo-step" data-step="3">
+                <span class="demo-step-num">3</span>
+                <div><b>管理员干预</b><span>下线文档，回用户端再问同一句，看它变成拒答</span></div>
+              </div>
+            </div>
+            <div class="demo-auto">
+              <button type="button" id="demo-autoplay">▶ 一键走通闭环</button>
+              <span id="demo-status">按上面三步手动操作，或点按钮自动演示</span>
+            </div>
+            <div class="demo">
+              <div class="demo-tabs" role="tablist">
+                <button class="demo-tab active" type="button" data-demorole="user">终端用户</button>
+                <button class="demo-tab" type="button" data-demorole="agent">客服坐席</button>
+                <button class="demo-tab" type="button" data-demorole="admin">运营管理员</button>
+              </div>
+              <div class="demo-body">
+                <div class="demo-pane active" data-demopane="user">
+                  <div class="demo-chat" id="demo-chat"></div>
+                  <div class="demo-quick">
+                    <button type="button" data-demoask="退款政策">退款政策</button>
+                    <button type="button" data-demoask="查订单">查订单</button>
+                    <button type="button" data-demoask="转人工">转人工</button>
+                    <button type="button" data-demoask="星座运势">星座运势</button>
+                  </div>
+                  <form class="demo-compose" id="demo-compose">
+                    <input id="demo-input" type="text" placeholder="输入问题，例如：查订单" autocomplete="off" />
+                    <button type="submit">发送</button>
+                  </form>
+                </div>
+                <div class="demo-pane" data-demopane="agent">
+                  <p class="demo-hint">会话轨迹：意图、状态码逐条可见，失败能定位到某一步。</p>
+                  <div class="demo-traces" id="demo-traces"></div>
+                  <button class="demo-action" type="button" id="demo-escalate">人工接管当前会话</button>
+                </div>
+                <div class="demo-pane" data-demopane="admin">
+                  <p class="demo-hint">文档库：下线后检索层不再命中，下一位用户立即走拒答或转人工。</p>
+                  <div class="demo-docs" id="demo-docs"></div>
+                </div>
+              </div>
+            </div>
+            <p class="source-note">演示用规则桩模拟意图分流与检索打分，真实项目换成分类器与向量库；流程结构不变。</p>
+          </div>
+
+          <div class="card" id="p15-decisions">
+            <div class="card-head"><span class="tag">决策</span><h3>四个工程取舍</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:150px">决策</th><th>理由</th><th>代价</th></tr></thead>
+                <tbody>
+                  <tr><td><b>先 mock，后接模型</b></td><td>把契约和失败分支跑通，避免被 API 调试带偏</td><td>早期看不到真实效果</td></tr>
+                  <tr><td><b>单 Agent + 工具</b></td><td>多 Agent 增加不确定性，先验证流程编排是否够用</td><td>复杂任务后期可能需要拆分</td></tr>
+                  <tr><td><b>拒答优于硬答</b></td><td>客服场景错答成本高于少答</td><td>转化率短期下降</td></tr>
+                  <tr><td><b>权限在代码侧</b></td><td>模型判断不可审计、不可测试</td><td>每加一个工具都要写校验</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="p15-checklist">
+            <div class="card-head"><span class="tag">收尾</span><h3>验收清单</h3></div>
+            <p class="desc">
+              一个案例做完后，应该能拿出这些东西：<strong>一张架构图、一份响应契约、一份回归集、一条 trace 样例、一页发布准入清单</strong>。它们比代码行数更能证明工程化能力。
+            </p>
+            <div>
+              <a class="cross-link" href="p11.html">补原理：成本、延迟与安全治理 →</a>
+              <a class="cross-link" href="p12.html">回看：生产案例拆解 →</a>
+              <a class="cross-link" href="p14.html">找资料：学习资料指南 →</a>
+              <a class="cross-link" href="p13.html">排错：常见问题手册 →</a>
+            </div>
+            <p class="source-note">本页为教学用最小实现，重点展示工程边界与验证方式；生产环境仍需鉴权、限流与审计。</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <template id="tpl-prd">
+      <h4>1. 背景与目标</h4>
+      <p>售后团队重复回答退款、配送、订单状态问题，人工口径不一致且无法追溯。目标：用带引用的答案覆盖 80% 常见问题，无法回答时明确转人工。</p>
+      <h4>2. 用户角色</h4>
+      <table>
+        <thead><tr><th>角色</th><th>核心诉求</th><th>权限</th></tr></thead>
+        <tbody>
+          <tr><td>终端用户</td><td>快速得到可核对的政策答案</td><td>只读本人订单</td></tr>
+          <tr><td>客服坐席</td><td>查看助手依据与失败原因</td><td>可查看会话 trace</td></tr>
+          <tr><td>运营管理员</td><td>维护政策文档与版本</td><td>可发布或下线文档</td></tr>
+        </tbody>
+      </table>
+      <h4>3. 功能需求</h4>
+      <table>
+        <thead><tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>政策知识问答</td><td>P0</td><td>答案附文档 id 与版本</td></tr>
+          <tr><td>FR-02</td><td>无答案兜底</td><td>P0</td><td>低分召回时返回「不确定」并给转人工入口</td></tr>
+          <tr><td>FR-03</td><td>订单查询</td><td>P0</td><td>缺订单号时追问；越权返回 E_FORBIDDEN</td></tr>
+          <tr><td>FR-04</td><td>多轮状态</td><td>P0</td><td>状态由程序持有，刷新后可恢复</td></tr>
+          <tr><td>FR-05</td><td>人工接管</td><td>P1</td><td>失败三次或用户要求时转人工</td></tr>
+          <tr><td>FR-06</td><td>文档版本管理</td><td>P1</td><td>过期文档自动降权</td></tr>
+          <tr><td>FR-07</td><td>回归与评测</td><td>P0</td><td>发布前回归集全过</td></tr>
+          <tr><td>FR-08</td><td>成本与延迟统计</td><td>P1</td><td>按 trace 输出 token 与耗时</td></tr>
+        </tbody>
+      </table>
+      <h4>4. 非功能需求</h4>
+      <table>
+        <thead><tr><th>编号</th><th>指标</th><th>目标</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>P95 延迟</td><td>低于 2 秒</td></tr>
+          <tr><td>NFR-02</td><td>误答率</td><td>低于 5%，且答案必须可溯源</td></tr>
+          <tr><td>NFR-03</td><td>单次成本</td><td>低于配置中的预算上限</td></tr>
+          <tr><td>NFR-04</td><td>审计</td><td>trace 保留 180 天，不含密钥</td></tr>
+          <tr><td>NFR-05</td><td>可用性</td><td>99.5%，工具故障可降级</td></tr>
+        </tbody>
+      </table>
+      <h4>5. 关键验收场景</h4>
+      <ul>
+        <li>问「退款政策」：返回政策内容加文档版本，状态码 OK。</li>
+        <li>问「星座运势」：返回 E_NO_SOURCE，不生成答案。</li>
+        <li>问「查订单」但没给单号：返回 E_NEED_PARAM，状态进入 ask_id。</li>
+        <li>用他人订单号查询：返回 E_FORBIDDEN，不暴露订单内容。</li>
+        <li>工具超时三次：返回明确错误并转人工，不静默失败。</li>
+      </ul>
+      <h4>6. 范围外</h4>
+      <p>首版不做多语言、语音、主动营销与模型微调；这些进入后续版本评估。</p>
+    </template>
+
+    <template id="tpl-design">
+      <h4>1. 总体流程</h4>
+      <p>用户问题 → 输入校验 → 意图分流（知识 / 订单 / 转人工）→ 检索或工具执行 → 响应组装 → trace 落盘。每层只处理自己的职责。</p>
+      <h4>2. 状态机</h4>
+      <table>
+        <thead><tr><th>当前状态</th><th>触发</th><th>下一状态</th><th>输出</th></tr></thead>
+        <tbody>
+          <tr><td>NEW</td><td>输入为空</td><td>END</td><td>E_EMPTY</td></tr>
+          <tr><td>NEW</td><td>知识类问题</td><td>ANSWERED</td><td>带来源的答案</td></tr>
+          <tr><td>NEW</td><td>订单问题且缺单号</td><td>ASK_ID</td><td>E_NEED_PARAM</td></tr>
+          <tr><td>ASK_ID</td><td>收到订单号</td><td>TOOL_CALL</td><td>执行查询</td></tr>
+          <tr><td>TOOL_CALL</td><td>越权</td><td>END</td><td>E_FORBIDDEN</td></tr>
+          <tr><td>TOOL_CALL</td><td>成功</td><td>END</td><td>订单状态</td></tr>
+          <tr><td>任意</td><td>连续失败三次</td><td>ESCALATED</td><td>转人工</td></tr>
+        </tbody>
+      </table>
+      <h4>3. 模块设计</h4>
+      <table>
+        <thead><tr><th>模块</th><th>输入</th><th>输出</th><th>失败处理</th></tr></thead>
+        <tbody>
+          <tr><td>接入层</td><td>原始问题、会话 id</td><td>校验后请求</td><td>直接返回 E_EMPTY</td></tr>
+          <tr><td>检索层</td><td>问题文本</td><td>命中文档与版本</td><td>低于阈值视为无资料</td></tr>
+          <tr><td>执行层</td><td>工具名与参数</td><td>工具结果或状态推进</td><td>超时重试、越权拦截</td></tr>
+          <tr><td>保障层</td><td>全链路事件</td><td>trace、指标、回归结果</td><td>失败样本入库</td></tr>
+        </tbody>
+      </table>
+      <h4>4. 接口契约</h4>
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>question</td><td>string</td><td>用户输入，必填</td></tr>
+          <tr><td>session_id</td><td>string</td><td>会话标识，用于状态恢复</td></tr>
+          <tr><td>answer</td><td>string</td><td>面向用户的答案文本</td></tr>
+          <tr><td>code</td><td>string</td><td>程序可判定的状态码</td></tr>
+          <tr><td>sources</td><td>array</td><td>来源 id 与版本，失败时为空</td></tr>
+          <tr><td>trace_id</td><td>string</td><td>串联本次请求的所有步骤</td></tr>
+        </tbody>
+      </table>
+      <h4>5. 错误码</h4>
+      <table>
+        <thead><tr><th>code</th><th>含义</th><th>用户可见方向</th></tr></thead>
+        <tbody>
+          <tr><td>E_EMPTY</td><td>输入为空</td><td>请描述你的问题</td></tr>
+          <tr><td>E_NO_SOURCE</td><td>无可用资料</td><td>不确定，转人工</td></tr>
+          <tr><td>E_NEED_PARAM</td><td>缺订单号</td><td>请提供订单号</td></tr>
+          <tr><td>E_FORBIDDEN</td><td>越权访问</td><td>无权查看该订单</td></tr>
+          <tr><td>E_TOOL_TIMEOUT</td><td>工具超时</td><td>稍后重试或转人工</td></tr>
+          <tr><td>E_ESCALATED</td><td>已转人工</td><td>坐席接管中，请稍候</td></tr>
+        </tbody>
+      </table>
+      <h4>6. 权限矩阵</h4>
+      <table>
+        <thead><tr><th>操作</th><th>终端用户</th><th>客服坐席</th><th>管理员</th></tr></thead>
+        <tbody>
+          <tr><td>政策问答</td><td>允许</td><td>允许</td><td>允许</td></tr>
+          <tr><td>查本人订单</td><td>允许</td><td>允许</td><td>允许</td></tr>
+          <tr><td>查他人订单</td><td>禁止</td><td>按工单授权</td><td>禁止</td></tr>
+          <tr><td>发布文档</td><td>禁止</td><td>禁止</td><td>允许</td></tr>
+          <tr><td>查看 trace</td><td>禁止</td><td>允许</td><td>允许</td></tr>
+        </tbody>
+      </table>
+      <h4>7. 降级与观测</h4>
+      <ul>
+        <li>检索超时：直接拒答，不让模型用过期缓存硬答。</li>
+        <li>工具超时：只对只读工具重试，超过次数转人工。</li>
+        <li>模型不可用：返回静态兜底答案并标记 degraded。</li>
+        <li>每个 span 记录 trace_id、耗时、token、来源版本与错误码。</li>
+      </ul>
+      <h4>8. 各端使用入口</h4>
+      <p>三个角色共用同一个 <code>dispatch()</code>，入口按角色校验权限、决定可见字段。</p>
+      <table>
+        <thead><tr><th>角色</th><th>入口</th><th>看到什么</th><th>对应代码</th></tr></thead>
+        <tbody>
+          <tr><td>终端用户</td><td><code>POST /chat</code> 对话页</td><td>带来源的答案；缺参数时追问；失败转人工</td><td><code>dispatch()</code></td></tr>
+          <tr><td>客服坐席</td><td><code>GET /traces</code> 坐席台</td><td>按会话回放每步 span，人工接管</td><td><code>Tracer</code></td></tr>
+          <tr><td>运营管理员</td><td><code>PUT /docs</code> 管理后台</td><td>发布或下线文档与版本，下次请求生效</td><td><code>repo.upsert()</code></td></tr>
+        </tbody>
+      </table>
+      <p>页面上的三端演示即按此表实现：切换角色可分别走通提问、接管与文档发布。</p>
+    </template>
+
+    <div id="modal-root"></div>
+    <div id="search-root"></div>
+    <script src="../assets/vendor/highlight.min.js"></script>
+    <script src="../assets/vendor/lucide.min.js"></script>
+    <script src="../assets/js/search-index.js"></script>
+    <script src="../assets/js/site.js"></script>
+    <script src="../assets/js/p15-demo.js"></script>
+  </body>
+</html>

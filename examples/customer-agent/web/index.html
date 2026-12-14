@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>终端用户 · 客服知识助手</title>
+    <link rel="stylesheet" href="common.css" />
+  </head>
+  <body>
+    <nav>
+      <a class="active" href="index.html">终端用户</a>
+      <a href="agent.html">客服坐席</a>
+      <a href="admin.html">运营管理员</a>
+    </nav>
+    <h1>终端用户 · 对话</h1>
+    <p class="desc">基于政策文档回答问题，能查订单；资料不足时拒答并转人工。每条答案都带来源与 trace_id。</p>
+    <div class="panel chat" id="chat"></div>
+    <div class="quick">
+      <button type="button" data-q="退款政策">退款政策</button>
+      <button type="button" data-q="查订单">查订单</button>
+      <button type="button" data-q="A100">A100（订单号）</button>
+      <button type="button" data-q="星座运势">星座运势</button>
+      <button type="button" data-q="转人工">转人工</button>
+    </div>
+    <form id="form">
+      <input id="q" placeholder="输入问题，例如：退款政策" autocomplete="off" />
+      <button class="primary" type="submit">发送</button>
+    </form>
+    <script>
+      (function () {
+        var sid = "u1-session";
+        var chat = document.getElementById("chat");
+        function add(role, text, meta) {
+          var row = document.createElement("div");
+          row.className = "msg " + role;
+          var body = document.createElement("div");
+          body.textContent = text;
+          var foot = document.createElement("div");
+          foot.className = "meta";
+          foot.textContent = meta || "";
+          row.appendChild(body);
+          row.appendChild(foot);
+          chat.appendChild(row);
+          chat.scrollTop = chat.scrollHeight;
+        }
+        function ask(q) {
+          if (!q || !q.trim()) return;
+          add("user", q, "ASK");
+          fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, user: "u1", session_id: sid })
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            add("bot", d.answer, d.code + " · " + d.trace_id + " · " + (d.sources.length ? d.sources.join(", ") : "无来源") + " · " + d.step);
+          }).catch(function (e) {
+            add("bot", "请求失败：" + e.message, "ERROR");
+          });
+        }
+        document.querySelectorAll("[data-q]").forEach(function (b) {
+          b.addEventListener("click", function () { ask(b.getAttribute("data-q")); });
+        });
+        document.getElementById("form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var input = document.getElementById("q");
+          var v = input.value;
+          input.value = "";
+          ask(v);
+        });
+        add("bot", "你好，我可以回答政策问题或查订单。试试下面的快捷问题。", "OK");
+      })();
+    </script>
+  </body>
+</html>

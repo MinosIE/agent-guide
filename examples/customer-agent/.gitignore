@@ -1,0 +1,6 @@
+__pycache__/      # Python 字节码缓存
+*.pyc             # 单文件字节码
+traces.jsonl      # 运行期 trace
+*-traces.jsonl    # 测试与评测 trace
+*.off             # 文档下线标记
+.venv/            # 虚拟环境

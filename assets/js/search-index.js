@@ -4,6 +4,7 @@ window.SEARCH_INDEX = [
   { id: 'p3', icon: 'layers', title: '技术栈与选型', summary: '三层技能栈、主流框架对比与决策三问法', keywords: '框架 LangGraph AutoGen Dify 选型' },
   { id: 'p4', icon: 'rocket', title: '六个月学习路线', summary: '从零基础到独立开发的六个阶段与资源', keywords: '学习 路线 入门 进阶 资源' },
   { id: 'p14', icon: 'graduation-cap', title: '学习资料指南', summary: '按阶段整理官方文档、论文、练习项目与资料误区', keywords: '资料 文档 教程 论文 项目 学习 指南' },
+  { id: 'p15', icon: 'hammer', title: '实操案例：客服知识助手', summary: '契约、检索阈值、权限状态机、回归集与发布准入的工程化案例', keywords: '实操 案例 工程化 客服 RAG 权限 状态机 回归 发布' },
   { id: 'p5', icon: 'shield', title: '实战与避坑', summary: 'Demo 与生产差距、安全权限治理、新手五大误区', keywords: '生产 安全 权限 治理 误区 幻觉' },
   { id: 'p13', icon: 'stethoscope', title: '常见问题与排错', summary: '按现象速查：循环不止、编造答案、召回差、延迟高、提示注入', keywords: '排错 问题 排查 故障 循环 幻觉 召回 延迟 注入' },
   { id: 'p6', icon: 'briefcase', title: '职业发展', summary: '三阶段职业阶梯与不同背景的切入点', keywords: '求职 岗位 薪资 面试 职业' },

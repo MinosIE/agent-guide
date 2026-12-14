@@ -1,0 +1,5 @@
+{
+  "retrieval": { "top_k": 2, "threshold": 0.3 },
+  "agent": { "max_retry": 3, "budget": 0.05 },
+  "tracing": { "sink": "traces.jsonl" }
+}

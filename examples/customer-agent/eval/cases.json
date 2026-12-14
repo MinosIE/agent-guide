@@ -1,0 +1,7 @@
+[
+  { "q": "退款政策", "code": "OK", "kw": "7 天" },
+  { "q": "", "code": "E_EMPTY", "kw": "" },
+  { "q": "星座运势", "code": "E_NO_SOURCE", "kw": "" },
+  { "q": "转人工", "code": "E_ESCALATED", "kw": "" },
+  { "q": "查订单", "code": "E_NEED_PARAM", "kw": "" }
+]

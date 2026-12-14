@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>运营管理员 · 客服知识助手</title>
+    <link rel="stylesheet" href="common.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="index.html">终端用户</a>
+      <a href="agent.html">客服坐席</a>
+      <a class="active" href="admin.html">运营管理员</a>
+    </nav>
+    <h1>运营管理员 · 文档管理</h1>
+    <p class="desc">发布或下线政策文档。检索层每次请求都重新读取 docs/，改动在下一次提问立即生效。</p>
+    <div class="panel" id="docs"></div>
+    <h2>发布新文档</h2>
+    <form id="pub">
+      <div class="row">
+        <input id="did" placeholder="文档 id，如 return-v2" required />
+        <input id="dver" placeholder="版本，如 2026-06" required />
+      </div>
+      <textarea id="dtext" placeholder="正文，例如：退货需保留吊牌与凭证" required></textarea>
+      <div class="row"><button class="primary" type="submit">发布</button></div>
+    </form>
+    <script>
+      (function () {
+        var box = document.getElementById("docs");
+        function render(data) {
+          box.innerHTML = "";
+          var offline = data.offline || [];
+          if (!data.docs.length) {
+            box.innerHTML = '<p class="empty">暂无文档。</p>';
+            return;
+          }
+          data.docs.forEach(function (d) {
+            var off = offline.indexOf(d.id) >= 0;
+            var row = document.createElement("div");
+            row.className = "doc";
+            var left = document.createElement("span");
+            left.textContent = d.id + "@" + d.version + " · " + d.text.slice(0, 36);
+            var right = document.createElement("span");
+            var badge = document.createElement("span");
+            badge.className = "badge" + (off ? " off" : "");
+            badge.textContent = off ? "已下线" : "已发布";
+            var btn = document.createElement("button");
+            btn.className = "action";
+            btn.type = "button";
+            btn.textContent = off ? "发布" : "下线";
+            btn.addEventListener("click", function () {
+              fetch("/docs", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: d.id, version: d.version, text: d.text, online: off })
+              }).then(function (r) { return r.json(); }).then(function () { load(); });
+            });
+            right.appendChild(badge);
+            right.appendChild(btn);
+            row.appendChild(left);
+            row.appendChild(right);
+            box.appendChild(row);
+          });
+        }
+        function load() {
+          fetch("/docs").then(function (r) { return r.json(); }).then(render).catch(function () {});
+        }
+        document.getElementById("pub").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var body = {
+            id: document.getElementById("did").value,
+            version: document.getElementById("dver").value,
+            text: document.getElementById("dtext").value,
+            online: true
+          };
+          fetch("/docs", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }).then(function (r) { return r.json(); }).then(function () {
+            document.getElementById("pub").reset();
+            load();
+          });
+        });
+        load();
+      })();
+    </script>
+  </body>
+</html>
